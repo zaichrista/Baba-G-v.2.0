@@ -1,5 +1,5 @@
 (() => {
-const { CYCLE, aboutFrame, wrap, arrivalWords, swapTravel } = globalThis.BabaAboutTimeline;
+const { CYCLE, PACE, aboutFrame, wrap, arrivalWords, swapTravel } = globalThis.BabaAboutTimeline;
 
 const main = document.querySelector('.about-page main');
 if (main) {
@@ -59,12 +59,12 @@ if (main) {
     queued = false;
     if (!enabled) return;
     let position = scrollY - start;
-    const length = CYCLE * unit;
+    const length = CYCLE * unit * PACE;
     if (position < 0 || position >= length) {
       position = wrap(position, length);
       jump(start + position);
     }
-    progress = position / unit;
+    progress = position / (unit * PACE);
     const f = aboutFrame(progress, dist);
     main.style.setProperty('--about-split', `${f.split * 100}%`);
     // Scroll can take over immediately; the arrival never locks input.
@@ -123,9 +123,9 @@ if (main) {
     document.body.classList.toggle('about-motion', enabled);
     if (enabled) {
       measureCopy();
-      track.style.height = `${(CYCLE + 3) * unit}px`;
+      track.style.height = `${(CYCLE * PACE + 3) * unit}px`;
       start = track.getBoundingClientRect().top + scrollY + unit;
-      jump(start + progress * unit);
+      jump(start + progress * unit * PACE);
       paint();
     } else {
       arrivalFinished = true;
@@ -150,7 +150,7 @@ if (main) {
     const target = document.getElementById(hash);
     if (!target) return;
     if (enabled) {
-      jump(start + (destinations[hash] ?? 0) * unit);
+      jump(start + (destinations[hash] ?? 0) * unit * PACE);
       paint();
     } else target.scrollIntoView();
     target.tabIndex = -1;

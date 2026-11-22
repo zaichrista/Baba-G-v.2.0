@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import '../about-timeline.js';
-const { CYCLE, aboutFrame, wrap, arrivalWords, swapTravel } = globalThis.BabaAboutTimeline;
+const { CYCLE, PACE, aboutFrame, wrap, arrivalWords, swapTravel } = globalThis.BabaAboutTimeline;
 
 test('the hero fills the window and holds still for half a viewport of scrolling', () => {
   const first = aboutFrame(0);
@@ -139,7 +139,7 @@ test('the closing content is clipped at the moving orange edge, including its CT
   const css = readFileSync(new URL('../about.css', import.meta.url), 'utf8');
   assert.match(css, /\.about-motion \.about-last-word\{[^}]*clip-path:inset\(var\(--about-split,50%\) 0 0 0\)/);
   const stage = scrollStage();
-  stage.context.scrollY = 800 * (1 + 9.4);
+  stage.context.scrollY = 800 * (1 + (9.4) * PACE);
   stage.events.scroll();
   assert.ok(parseFloat(stage.context.document.querySelector('.about-page main').style['--about-split']) > 0);
   assert.equal(stage.nav.hidden, false);
@@ -180,7 +180,7 @@ function scrollStage({ reduced = false, oversized = false, entering = false, man
     } },
   };
   const context = { document, innerHeight: 800, innerWidth: 1200, scrollY: 0,
-    matchMedia: () => media, location: { hash: '' }, BabaAboutTimeline: { CYCLE, aboutFrame, wrap, arrivalWords, swapTravel },
+    matchMedia: () => media, location: { hash: '' }, BabaAboutTimeline: { CYCLE, PACE, aboutFrame, wrap, arrivalWords, swapTravel },
     window: { scrollTo({ top }) { context.scrollY = top; } },
     requestAnimationFrame: fn => {
       if (manualArrival && fn.name === 'arrivalTick') arrivalFrames.push(fn);
@@ -212,7 +212,7 @@ test('arrival waits for the page curtain, then both words emerge automatically o
   assert.equal(stage.hero.style['--baba-travel'], '0px');
   stage.events['baba:page-ready']();
   assert.equal(stage.arrivalFrames.length, 0);
-  stage.context.scrollY = 800 * 1.4;
+  stage.context.scrollY = 800 * (1 + .4 * PACE);
   stage.events.scroll();
   assert.equal(stage.hero.style['--meet-travel'], '0px');
 });
@@ -220,7 +220,7 @@ test('arrival waits for the page curtain, then both words emerge automatically o
 test('scroll can interrupt arrival and reduced motion does not start an entrance', () => {
   const stage = scrollStage({ manualArrival: true });
   stage.frame(0);
-  stage.context.scrollY = 800 * 1.8;
+  stage.context.scrollY = 800 * (1 + .8 * PACE);
   stage.events.scroll();
   const travel = stage.hero.style['--meet-travel'];
   stage.frame(400);
@@ -233,26 +233,26 @@ test('native scroll wraps in either direction and enables the real closing CTA',
   const stage = scrollStage();
   assert.ok(stage.classes.has('about-motion'));
   assert.equal(stage.context.scrollY, 800);
-  stage.context.scrollY = 800 * (1 + 8.6);
+  stage.context.scrollY = 800 * (1 + (8.6) * PACE);
   stage.events.scroll();
   assert.equal(stage.closing.inert, false);
   assert.equal(stage.food.inert, true);
   assert.equal(stage.nav.hidden, false);
-  stage.context.scrollY = 800 * (1 + CYCLE + .1);
+  stage.context.scrollY = 800 * (1 + (CYCLE + .1) * PACE);
   stage.events.scroll();
-  assert.ok(Math.abs(stage.context.scrollY - 880) < .001);
+  assert.ok(Math.abs(stage.context.scrollY - (800 + .1 * 800 * PACE)) < .001);
   stage.context.scrollY = 799;
   stage.events.scroll();
-  assert.ok(stage.context.scrollY > 800 * CYCLE);
+  assert.ok(stage.context.scrollY > 800 * CYCLE * PACE);
 });
 
 test('nav stays visible and turns light only over the black plane', () => {
   const stage = scrollStage();
-  stage.context.scrollY = 800 * (1 + 2.5);
+  stage.context.scrollY = 800 * (1 + (2.5) * PACE);
   stage.events.scroll();
   assert.equal(stage.nav.hidden, false);
   assert.equal(stage.nav.tones['is-on-dark'], false);
-  stage.context.scrollY = 800 * (1 + 8.6);
+  stage.context.scrollY = 800 * (1 + (8.6) * PACE);
   stage.events.scroll();
   assert.equal(stage.nav.hidden, false);
   assert.equal(stage.nav.tones['is-on-dark'], true);
@@ -276,23 +276,23 @@ test('skip link reaches the story, resizing preserves progress, and reduced moti
 test('tall content cannot silently switch off word movement, panel entrances or the loop', () => {
   const stage = scrollStage({ oversized: true });
   assert.ok(stage.classes.has('about-motion'));
-  stage.context.scrollY = 800 * (1 + .8);
+  stage.context.scrollY = 800 * (1 + (.8) * PACE);
   stage.events.scroll();
   assert.notEqual(stage.hero.style['--meet-travel'], '0px');
   assert.notEqual(stage.hero.style['--baba-travel'], '0px');
-  stage.context.scrollY = 800 * (1 + 1.6);
+  stage.context.scrollY = 800 * (1 + (1.6) * PACE);
   stage.events.scroll();
   assert.equal(stage.story.style.visibility, 'visible');
   assert.ok(parseFloat(stage.story.style['--copy-y']) < 0);
   assert.match(stage.images[0].style.transform, /translate3d\(-[\d.]+px,0px,0\)/);
   const enteringText = stage.story.style['--copy-y'];
-  stage.context.scrollY = 800 * (1 + 2.5);
+  stage.context.scrollY = 800 * (1 + (2.5) * PACE);
   stage.events.scroll();
   assert.notEqual(stage.story.style['--copy-y'], enteringText);
   assert.equal(Math.abs(parseFloat(stage.story.style['--copy-y'])), 0);
-  stage.context.scrollY = 800 * (1 + CYCLE + .1);
+  stage.context.scrollY = 800 * (1 + (CYCLE + .1) * PACE);
   stage.events.scroll();
-  assert.ok(Math.abs(stage.context.scrollY - 880) < .001);
+  assert.ok(Math.abs(stage.context.scrollY - (800 + .1 * 800 * PACE)) < .001);
 });
 
 test('the preview loads ordered classic scripts, including from a local file URL', () => {

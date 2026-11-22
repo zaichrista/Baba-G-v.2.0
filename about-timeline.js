@@ -1,6 +1,8 @@
 (() => {
 // Distances are viewport fractions. The split stays fixed until the closing wipe.
 const CYCLE = 10.7;
+// Scroll distance per timeline unit, as a share of the viewport height. Below 1 shortens every scroll.
+const PACE = .75;
 const range = (p, from, to) => Math.max(0, Math.min(1, (p - from) / (to - from)));
 const wrap = (position, length) => ((position % length) + length) % length;
 // Travel needed for a paired swap: the arriving paragraph starts level with the departing one's
@@ -40,5 +42,5 @@ function aboutFrame(p, dist = {}) {
   };
 }
 
-  globalThis.BabaAboutTimeline = { CYCLE, range, wrap, aboutFrame, arrivalWords, swapTravel };
+  globalThis.BabaAboutTimeline = { CYCLE, PACE, range, wrap, aboutFrame, arrivalWords, swapTravel };
 })();
