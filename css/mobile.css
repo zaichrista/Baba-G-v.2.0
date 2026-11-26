@@ -1,0 +1,30 @@
+/* Phone layout fixes. Linked last so these win over the page styles. */
+
+@media (max-width:600px){
+  /* Home hero: opening hours sit under the logo instead of on top of it. */
+  .hero .hero-hours{left:50%;right:auto;top:auto;bottom:64px;transform:translateX(-50%);max-width:none;width:max-content;text-align:center}
+  .hero-footer-info{justify-content:center;text-align:center}
+
+  /* About: keep "Meet BABA" off the screen edges. */
+  .about-page .about-meet-title{font-size:16.5vw}
+}
+
+@media (max-width:767px){
+  /* Wanna Wrap: text and menu button fit inside the screen. */
+  .c-promotion_content,.c-promotion--cta{width:100%;max-width:100%}
+  .c-promotion_content{padding-inline:4px}
+
+  /* Meet Baba: a squarer panel, so the letters are not stretched tall. */
+  .home-meet-pin{height:auto}
+  .home-meet-pin>.home-meet{position:relative;height:105vw}
+
+  /* Find us scrolls normally at the end, instead of covering the bottom of the screen. */
+  .closing-stage{display:flex;flex-direction:column}
+  .closing-stage .closing-stack{order:1;position:relative;top:auto;margin-top:0}
+  .closing-stage .reviews-scroll-section{margin-top:0}
+  .closing-stage .reviews-title-wrap{height:100svh}
+  .closing-stage .reviews-cards-wrap{padding-bottom:96px}
+
+  /* The whole word "Reviews" fits. */
+  .reviews-scroll-section .reviews-title h2{font-size:17vw;line-height:1}
+}

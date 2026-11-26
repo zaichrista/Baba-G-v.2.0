@@ -59,6 +59,7 @@
     duration: 1,
     smoothWheel: !reduced,
     infinite: true,                                   // ← wrap at both ends: the hero/footer swap is invisible
+    syncTouch: !reduced,                              // phones: swipes only wrap if Lenis drives them too
     anchors: true,                                    // keeps the site's smooth #anchor scrolling now that Lenis owns scrolling
     easing: x => x === 1 ? 1 : 1 - Math.pow(2, -10 * x),
   });
