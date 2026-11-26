@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
 
-function intro({ reduced = false, ready = false } = {}) {
+function intro({ reduced = false, ready = false, hidden = false, decoding = false, brokenImage = false } = {}) {
   const listeners = {}, timers = new Map(), animations = [], decorations = [];
   const classes = new Set(['g-smack-pending']);
   let id = 0;
@@ -11,7 +11,10 @@ function intro({ reduced = false, ready = false } = {}) {
     const a = { frames, options, cancelled: false, cancel() { this.cancelled = true; } };
     animations.push(a); return a;
   } });
+  let finishDecode;
+  const decoded = decoding ? new Promise(resolve => { finishDecode = resolve; }) : Promise.resolve();
   const baba = element(), grill = element(), g = element();
+  for (const image of [baba, grill, g]) image.decode = () => brokenImage ? Promise.reject(new Error('image failed')) : decoded;
   g.parentNode = { querySelector: selector => selector === '.baba-mark' ? baba : grill };
   const hero = { children: [g.parentNode], querySelector: () => g,
     querySelectorAll: () => decorations, appendChild: n => decorations.push(n) };
@@ -19,20 +22,31 @@ function intro({ reduced = false, ready = false } = {}) {
   const root = { dataset: ready ? { pageReady: 'true' } : {}, classList: {
     add: c => classes.add(c), remove: c => classes.delete(c), contains: c => classes.has(c),
   } };
-  vm.runInNewContext(readFileSync(new URL('../smack.js', import.meta.url), 'utf8'), {
-    document: { documentElement: root, querySelector: () => hero, createElement: element },
+  const document = { documentElement: root, querySelector: () => hero, createElement: element,
+    visibilityState: hidden ? 'hidden' : 'visible',
+    addEventListener: (name, fn) => { listeners[name] = fn; } };
+  vm.runInNewContext(readFileSync(new URL('../js/smack.js', import.meta.url), 'utf8'), {
+    document,
     matchMedia: () => ({ matches: reduced, addEventListener() {} }),
     addEventListener: (name, fn) => { listeners[name] = fn; },
-    setTimeout: fn => { timers.set(++id, fn); return id; }, clearTimeout: id => timers.delete(id),
+    setTimeout: (fn, delay) => { timers.set(++id, { fn, delay }); return id; }, clearTimeout: id => timers.delete(id),
   });
-  return { animations, classes, emit: name => listeners[name]?.(),
-    flush() { const pending = [...timers.values()]; timers.clear(); pending.forEach(fn => fn()); } };
+  return { animations, classes, document, finishDecode,
+    emit: (name, event = {}) => listeners[name]?.(event),
+    async flush({ fallback = false } = {}) {
+      // Settle the decode and allSettled promise chain before advancing playback.
+      for (let i = 0; i < 8; i++) await Promise.resolve();
+      for (const [id, timer] of [...timers]) {
+        if (timer.delay === 4200 && !fallback) continue;
+        timers.delete(id); timer.fn();
+      }
+    } };
 }
 
-test('G waits for the curtain, then replays on every arrival with one shared impact time', () => {
+test('G waits for the curtain, then replays on every arrival with one shared impact time', async () => {
   const p = intro();
   assert.equal(p.animations.length, 0);
-  p.emit('baba:page-ready'); p.flush();
+  p.emit('baba:page-ready'); await p.flush();
   assert.equal(p.animations.length, 6);
   assert.equal(p.animations[0].frames[2].offset * p.animations[0].options.duration, 520);
   assert.equal(p.animations[3].options.delay, 520);
@@ -42,21 +56,65 @@ test('G waits for the curtain, then replays on every arrival with one shared imp
   const first = [...p.animations];
   p.emit('pagehide');
   assert.ok(first.every(a => a.cancelled));
-  p.emit('baba:page-ready'); p.flush();
+  p.emit('baba:page-ready'); await p.flush();
   assert.equal(p.animations.length, 12);
 });
 
-test('cached readiness runs the intro and repeated arrival signals do not stack it', () => {
+test('cached readiness runs the intro and repeated arrival signals do not stack it', async () => {
   const p = intro({ ready: true });
-  p.emit('baba:page-ready'); p.emit('baba:page-ready'); p.flush();
+  p.emit('baba:page-ready'); p.emit('baba:page-ready'); await p.flush();
+  assert.equal(p.animations.length, 6);
+  p.emit('baba:page-ready'); await p.flush();
   assert.equal(p.animations.length, 6);
 });
 
-test('reduced motion leaves the logo visible without impact effects', () => {
+test('reduced motion leaves the logo visible without impact effects', async () => {
   const p = intro({ reduced: true });
-  p.emit('baba:page-ready'); p.flush();
+  p.emit('baba:page-ready'); await p.flush();
   assert.equal(p.animations.length, 0);
   assert.equal(p.classes.has('g-smack-pending'), false);
+});
+
+test('cold loads wait for decoded logos before starting the impact', async () => {
+  const p = intro({ decoding: true });
+  p.emit('baba:page-ready'); await p.flush();
+  assert.equal(p.animations.length, 0);
+  assert.equal(p.classes.has('g-smack-pending'), true);
+  p.finishDecode(); await p.flush();
+  assert.equal(p.animations.length, 6);
+});
+
+test('hidden loads play on visibility and interrupted intros restart on return', async () => {
+  const p = intro({ hidden: true });
+  p.emit('baba:page-ready'); await p.flush();
+  assert.equal(p.animations.length, 0);
+  p.document.visibilityState = 'visible'; p.emit('visibilitychange'); await p.flush();
+  assert.equal(p.animations.length, 6);
+  p.document.visibilityState = 'hidden'; p.emit('visibilitychange');
+  assert.ok(p.animations.every(a => a.cancelled));
+  p.document.visibilityState = 'visible'; p.emit('visibilitychange'); await p.flush();
+  assert.equal(p.animations.length, 12);
+});
+
+test('back/forward restores replay even without a transition ready event', async () => {
+  const p = intro({ ready: true });
+  await p.flush();
+  p.emit('pagehide');
+  p.emit('pageshow', { persisted: true }); await p.flush();
+  assert.equal(p.animations.length, 12);
+});
+
+test('missing transition events and failed image decoding still reveal the logo', async () => {
+  const p = intro({ brokenImage: true });
+  await p.flush({ fallback: true }); await p.flush();
+  assert.equal(p.animations.length, 6);
+  assert.equal(p.classes.has('g-smack-pending'), false);
+});
+
+test('leaving during image decoding cancels the pending intro', async () => {
+  const p = intro({ ready: true, decoding: true });
+  p.emit('pagehide'); p.finishDecode(); await p.flush();
+  assert.equal(p.animations.length, 0);
 });
 
 function promotions() {
@@ -75,7 +133,7 @@ function promotions() {
     killTweensOf() { active = []; },
     fromTo(target, from, to) { Object.assign(target, from); active.push(() => { Object.assign(target, to); to.onComplete(); }); },
   };
-  vm.runInNewContext(readFileSync(new URL('../daily-pleasures.js', import.meta.url), 'utf8'), {
+  vm.runInNewContext(readFileSync(new URL('../js/daily-pleasures.js', import.meta.url), 'utf8'), {
     gsap, ScrollTrigger: { create: value => { trigger = value; }, refresh() {} },
     document: { getElementById: id => ({ promotions: root, sticky, track, 'curved-title': title })[id],
       querySelector: () => ({ addEventListener() {} }), documentElement: el() },
@@ -99,6 +157,12 @@ test('Daily Pleasures starts black and reaches the final card with all six gaps 
   assert.equal(Math.abs(p.track.x), 0);
 });
 
+test('first circle holds centred during the opening scroll', () => {
+  const p = promotions();
+  p.move(.05);
+  assert.equal(Math.abs(p.track.x), 0);
+});
+
 test('fast direction changes keep only the latest colour animation and refresh restores the current position', () => {
   const p = promotions();
   for (const value of [.2, .4, .7, .3, .9, 0]) p.move(value);
@@ -107,5 +171,5 @@ test('fast direction changes keep only the latest colour animation and refresh r
   assert.equal(p.section.style.backgroundColor, '#1e1e1e');
   p.refresh(.5);
   assert.equal(p.pending(), 0);
-  assert.equal(p.track.x, -3 * (400 + 128));
+  assert.ok(Math.abs(p.track.x + 6 * (400 + 128) * (.5 - .07) / .93) < 1e-6);
 });

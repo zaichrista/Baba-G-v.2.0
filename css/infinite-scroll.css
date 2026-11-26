@@ -4,3 +4,4 @@ html.lenis,html.lenis body{height:auto}
 .lenis.lenis-smooth{scroll-behavior:auto!important}
 /* clipped copy of the section under the hero, so the last screen equals the first screen */
 .hero-as-footer-filler{overflow:hidden;position:relative;pointer-events:none}
+.about-loop-seam{overflow:hidden;position:relative;pointer-events:none;overflow-anchor:none}

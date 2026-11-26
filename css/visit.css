@@ -3,23 +3,28 @@
 @media(max-width:600px){.find-us{padding:29px 7% 31px}.find-us-inner{grid-template-columns:1fr 1.1fr;gap:22px}.find-us-kicker{font-size:9px;margin-bottom:9px}.find-us h2{font-size:31px}.find-us-route{position:absolute;width:65px;height:55px;bottom:25px;left:25%;opacity:.6;transform:rotate(15deg)}.find-us-heading{align-self:start;padding-top:7px;padding-bottom:37px}.location-name{font-size:16px;margin-bottom:8px}.find-us-address address{font-size:14px;line-height:1.45}.directions-link{font-size:12px;line-height:1.5;gap:6px;margin-top:12px}.opening-hours{padding:43px 20px 44px}.opening-hours h2,.opening-hours p{font-size:23px;letter-spacing:2px}.opening-hours p{margin-top:7px}.bodega-footer{padding:35px 7% 36px;grid-template-columns:1fr;gap:27px;min-height:0}.bodega-wordmark,.bodega-footer>a:last-of-type{font-size:43px}.footer-spark{font-size:24px}.bodega-footer-nav{grid-template-columns:.8fr 1fr 1.15fr;gap:15px}.bodega-footer-nav a{font-size:12px;letter-spacing:.7px}.bodega-footer-nav>div{gap:7px}}
 @media(max-width:360px){.bodega-footer-nav{gap:12px}.bodega-footer-nav a{font-size:10px;letter-spacing:.5px}.find-us-inner{gap:15px}.find-us h2{font-size:27px}.location-name{font-size:14px}.directions-link{font-size:11px}}
 
-/* Find us: "Sahtein!" with context on the left, a small map rectangle on the right */
-.find-us{background:var(--palette-cream);color:#1e1e1e;padding:40px 6%}
-.find-us-map-layout{isolation:isolate;max-width:1080px;margin:0 auto;display:grid;grid-template-columns:1fr minmax(320px,480px);gap:48px;align-items:center}
-.find-us .sahtein-title{margin:0 0 16px;transform:none;font-size:clamp(40px,7vw,88px);white-space:nowrap}
-@media(max-width:900px){.find-us .sahtein-title{font-size:max(40px,6.5vw)}}
-.find-us-context{font-size:17px;line-height:1.6;max-width:34ch;margin:0 0 16px;color:#1e1e1e}
-.find-us-address-line{font-style:normal;font-size:17px;line-height:1.5;margin:0;color:#1e1e1e}
-.find-us .directions-link{color:#1e1e1e;border-bottom-color:#1e1e1e}
-.find-us-map{position:relative;width:100%;aspect-ratio:16/9;border:6px solid #1e1e1e;background:var(--palette-paper);margin:0 14px 14px 0;width:calc(100% - 14px)}
-/* saffron frame offset behind the map, echoing the gold box in the Baba G logo (solid line, no blur) */
-.find-us-map::before{content:'';position:absolute;z-index:-1;inset:14px -14px -14px 14px;border:3px solid var(--palette-accent);pointer-events:none}
-.find-us-map iframe{inset:0}
-.find-us-map iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+/* Find us: Sahtein and the address on the left, contact details on the right. */
+.find-us{background:var(--palette-accent);color:#1e1e1e;padding:20px 6%}
+.find-us-contact-layout{isolation:isolate;max-width:1080px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(330px,1fr);gap:32px;align-items:center}
+.find-us-copy{display:grid;grid-template-columns:1.2fr 1fr;column-gap:24px;align-items:start}
+.find-us .sahtein-title{grid-column:1;grid-row:1;margin:0 0 4px;transform:none;font-size:36px;white-space:nowrap}
+.find-us-context{grid-column:1;grid-row:2 / 4;font-size:14px;line-height:1.35;max-width:40ch;margin:0;color:#1e1e1e}
+.find-us-address-line{grid-column:2;grid-row:1 / 3;font-style:normal;font-size:14px;line-height:1.35;margin:0;color:#1e1e1e}
+.find-us .directions-link{grid-column:2;grid-row:3;justify-self:start;font-size:14px;margin-top:6px;color:#1e1e1e;border-bottom-color:#1e1e1e}
+.find-us-contact{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 20px;align-items:center;min-width:0;font:inherit;font-size:14px;font-weight:400;line-height:1.35}
+.find-us-contact>a{display:flex;align-items:center;gap:8px;min-width:0;text-decoration:none}
+.find-us-contact>a>span{overflow-wrap:anywhere}
+.find-us-contact>a>svg{width:16px;height:16px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.find-us-contact>a:hover>span{text-decoration:underline;text-underline-offset:3px}
 @media(max-width:700px){
-  .find-us{padding:36px 7%}
-  .find-us-map-layout{grid-template-columns:1fr;gap:24px}
-  .find-us .sahtein-title{font-size:clamp(40px,12vw,72px)}
+  .find-us{padding:16px 6%}
+  .find-us-contact-layout{grid-template-columns:minmax(0,1fr);gap:18px}
+  .find-us-copy{grid-template-columns:1fr 1fr;column-gap:20px}
+  .find-us .sahtein-title{font-size:30px;margin-bottom:6px}
+  .find-us-context{display:none}
+  .find-us-address-line{font-size:14px}
+  .find-us .directions-link{margin-top:4px}
+  .find-us-contact{font-size:14px}
 }
 
 /* Opening hours: bottom-left corner of the hero */
@@ -27,3 +32,20 @@
 .hero-hours-label{display:block;font-size:14px;font-weight:600;line-height:1.45}
 .hero-hours p{margin:4px 0 0;font-size:clamp(22px,2.4vw,36px);font-weight:800;line-height:1;letter-spacing:-.02em}
 @media(max-width:600px){.hero-hours{left:16px;bottom:56px}}
+
+/* Sahtein / Find us section (two thirds of the previous enlarged size) */
+.find-us{padding:clamp(27px,4vw,59px) 6%}
+.find-us-contact-layout{max-width:1500px;gap:clamp(24px,2.7vw,43px)}
+.find-us-copy{column-gap:clamp(16px,2vw,32px)}
+.find-us .sahtein-title{font-size:clamp(37px,4.67vw,75px);line-height:.95;margin-bottom:8px}
+.find-us-context{font-size:clamp(14px,1.3vw,21px);max-width:36ch}
+.find-us-address-line{font-size:clamp(14px,1.3vw,21px)}
+.find-us .directions-link{font-size:clamp(14px,1.3vw,21px);margin-top:8px}
+.find-us-contact{font-size:clamp(14px,1.3vw,21px);gap:clamp(10px,1.07vw,17px) 16px}
+.find-us-contact>a{gap:8px}
+.find-us-contact>a>svg{width:1.2em;height:1.2em}
+@media(max-width:700px){
+  .find-us{padding:24px 6%}
+  .find-us .sahtein-title{font-size:clamp(32px,9.3vw,48px)}
+  .find-us-address-line,.find-us .directions-link,.find-us-contact{font-size:15px}
+}

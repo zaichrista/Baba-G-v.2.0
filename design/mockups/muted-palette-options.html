@@ -1,0 +1,60 @@
+<div id="baba-palette-options">
+  <style>
+    #baba-palette-options { color:var(--foreground); }
+    #baba-palette-options .choices { display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px; }
+    #baba-palette-options .passes { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px; }
+    #baba-palette-options .pass { display:flex;flex-direction:column;gap:10px; }
+    #baba-palette-options .paint { height:94px; }
+    #baba-palette-options .surface { height:40px; }
+    #baba-palette-options .label { display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px; }
+    #baba-palette-options .fixed { display:flex;align-items:center;gap:10px;margin-top:24px; }
+    #baba-palette-options .ink { background:#1e1e1e;width:24px;height:24px; }
+    @media(max-width:480px) { #baba-palette-options .passes { grid-template-columns:1fr; } #baba-palette-options .paint { height:65px; } }
+  </style>
+  <div class="choices" role="group" aria-label="Palette combinations">
+    <button class="btn" type="button" data-choice="0" aria-pressed="true">Butter · Rose · Sage</button>
+    <button class="btn" type="button" data-choice="1" aria-pressed="false">Apricot · Pink · Pistachio</button>
+    <button class="btn" type="button" data-choice="2" aria-pressed="false">Custard · Guava · Eucalyptus</button>
+  </div>
+  <div class="passes" aria-live="polite"></div>
+  <div class="fixed"><span class="ink" role="img" aria-label="Fixed charcoal #1E1E1E"></span><span>Black stays #1E1E1E throughout</span></div>
+  <script>
+    (() => {
+      const root = document.getElementById('baba-palette-options');
+      const combinations = [
+        [['Butter','#D8BC76','#FFFCF4','#F3EAD6'],['Dusty rose','#D99598','#FFF8F7','#F3E2DF'],['Sage','#9FB68E','#FAFCF6','#E8EDDF']],
+        [['Apricot','#E5B796','#FFFAF5','#F4E6DA'],['Powder pink','#DFA9B4','#FFF8FA','#F2E3E8'],['Pistachio','#B3BF8F','#FCFDF5','#EBEEDC']],
+        [['Custard','#E3D28B','#FFFDF4','#F3EED7'],['Guava','#DCA99A','#FFFAF7','#F2E5DF'],['Eucalyptus','#A5BDB2','#F8FCFA','#E3ECE6']]
+      ];
+      let chosen = Number(window.openai?.widgetState?.modelContent?.paletteIndex) || 0;
+      if (!combinations[chosen]) chosen = 0;
+      const render = () => {
+        const area = root.querySelector('.passes');
+        area.replaceChildren();
+        combinations[chosen].forEach(([name,accent,paper,cream],index) => {
+          const pass = document.createElement('section');
+          pass.className='pass';
+          const heading=document.createElement('h3');heading.textContent=`Pass ${index+1} · ${name}`;pass.append(heading);
+          [['Box + G',accent,'paint'],['Off-white tint',paper,'surface'],['Warm cream tint',cream,'surface']].forEach(([label,hex,cls])=>{
+            const mark=document.createElement('div');mark.className=cls;mark.style.backgroundColor=hex;mark.setAttribute('role','img');mark.setAttribute('aria-label',`${label}: ${hex}`);
+            const caption=document.createElement('div');caption.className='label text-small';
+            const title=document.createElement('span');title.textContent=label;
+            const code=document.createElement('code');code.textContent=hex;caption.append(title,code);
+            pass.append(mark,caption);
+          });
+          area.append(pass);
+        });
+        root.querySelectorAll('[data-choice]').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.choice)===chosen)));
+      };
+      root.querySelectorAll('[data-choice]').forEach(button=>button.addEventListener('click',()=>{
+        chosen=Number(button.dataset.choice);render();
+        window.openai?.setWidgetState?.({modelContent:{paletteIndex:chosen,palette:button.textContent},privateContent:null}).catch(()=>{});
+      }));
+      window.addEventListener('openai:set_globals',event=>{
+        const selection=event.detail?.globals?.widgetState?.modelContent?.paletteIndex;
+        if(Number.isInteger(selection)&&combinations[selection]){chosen=selection;render();}
+      });
+      render();
+    })();
+  </script>
+</div>

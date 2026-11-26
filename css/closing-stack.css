@@ -1,0 +1,21 @@
+/* MEET BABA + REVIEWS + FIND US — closing stage
+   Find us follows Meet Baba in normal flow, then sticks once it reaches the bottom of the window. Reviews live in the
+   space above it: headline centred in that upper area, cards scroll up over it (emerging from beneath the lower block)
+   and have fully left before the lower block is released and the page carries on to the hero.
+   --closing-h (height of the lower block) is measured by closing-stack.js; 170px is the desktop fallback. */
+.closing-stage{position:relative;--closing-h:170px;padding-bottom:0}
+.closing-stack{position:sticky;top:calc(100svh - var(--closing-h));z-index:5}
+/* Reviews begin behind the lower strip; its normal-flow position prevents an early entrance. */
+.closing-stage .reviews-scroll-section{margin-top:calc(50svh - var(--closing-h))}
+
+/* the pinned headline block is now the upper area, not a whole screen */
+.closing-stage .reviews-title-wrap{height:calc(100vh - var(--closing-h));height:calc(100svh - var(--closing-h));padding:0}
+
+/* last card must be fully above the window by the moment the lower block is released */
+.closing-stage .reviews-cards-wrap{padding-bottom:calc(100vh - var(--closing-h) + 80px);padding-bottom:calc(100svh - var(--closing-h) + 80px)}
+
+/* Meet Baba + Find us arrive together exactly as before, then hold still for half a screen of scrolling before the reviews begin.
+   The pin wrapper adds the half-screen of hold; Find us is pulled back up by that amount so it still lands directly under Meet Baba. */
+.home-meet-pin{height:calc(150svh - var(--closing-h))}
+.home-meet-pin>.home-meet{position:sticky;top:0}
+.closing-stage .closing-stack{margin-top:-50svh}

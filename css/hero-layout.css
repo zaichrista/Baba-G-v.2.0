@@ -1,11 +1,8 @@
 /* Shared by the opening hero and its footer copy. */
-.hero .reference-nav {
-  top:24px;left:50%;right:auto;transform:translateX(-50%);
-  flex-direction:row;justify-content:center;gap:36px;
-  width:max-content;max-width:calc(100% - 40px);
-  font-size:20px;line-height:1.25;
+.hero .square-frame,.hero .gold-frame {
+  top:50%;
 }
-.hero .reference-nav a { padding:10px 0; }
+
 .hero-footer-info {
   position:absolute;right:24px;bottom:24px;z-index:6;
   max-width:260px;display:flex;flex-direction:column;align-items:flex-end;gap:8px;
@@ -15,14 +12,13 @@
 .hero-footer-info a { text-decoration:underline;text-underline-offset:3px; }
 .hero-footer-info small { font-size:11px; }
 @media(max-width:600px) {
-  .hero .reference-nav { top:14px;gap:24px;font-size:16px; }
-  .hero-footer-info { right:16px;bottom:20px;max-width:48%;gap:6px;font-size:12px; }
+    .hero-footer-info { right:16px;bottom:20px;max-width:48%;gap:6px;font-size:12px; }
   .hero .hero-hours { left:16px;bottom:20px;max-width:42%; }
   .hero .hero-hours p { font-size:clamp(18px,5vw,26px); }
   .hero .hero-next { bottom:140px; }
 }
 @media(max-height:700px) {
-  .hero .square-frame,.hero .gold-frame { top:43%;max-width:calc(86svh - 220px); }
+  .hero .square-frame,.hero .gold-frame { max-width:calc(86svh - 220px); }
 }
 
 /* Hero footer: copyright bottom-left, legal bottom-right */
@@ -42,3 +38,13 @@
 /* Opening hours: right edge, vertically centred */
 .hero .hero-hours{left:auto;right:24px;bottom:auto;top:50%;transform:translateY(-50%);text-align:right;max-width:none}
 @media(max-width:600px){.hero .hero-hours{right:12px;left:auto;top:50%;bottom:auto;max-width:34%}}
+
+/* Full-window hero: logo + hours centred; logo scaled up in proportion */
+.hero{height:100svh}
+.hero .square-frame,.hero .gold-frame{top:50%;width:min(49%,77svh);max-width:none}
+@media(max-width:600px){.hero{height:100svh}.hero .square-frame,.hero .gold-frame{width:min(75%,74svh)}}
+
+/* Larger opening hours */
+.hero .hero-hours-label{font-size:17px}
+.hero .hero-hours p{font-size:clamp(26px,2.9vw,44px)}
+@media(max-width:600px){.hero .hero-hours-label{font-size:14px}.hero .hero-hours p{font-size:clamp(21px,5.8vw,30px)}}

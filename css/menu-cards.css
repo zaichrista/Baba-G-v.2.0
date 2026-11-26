@@ -1,0 +1,55 @@
+/* Menu page: card grid modelled on gourouindianfood.fr "incontournables". */
+:root{--card-ink:#1e1e1e;--card-paper:#fefefa;--card-yellow:#f8af07;--card-cream:#f4ede1}
+body.cards-page{min-height:100dvh;background:var(--card-cream);color:var(--card-ink);font-family:'Archivo','Helvetica Neue',Arial,sans-serif}
+.visually-hidden{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:#fff;padding:8px;z-index:99}
+
+
+.cards-main{padding:1rem}
+.cards-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+
+/* Section heading tile */
+.grid-tile{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:1rem;width:100%;min-height:8rem;padding:2rem;background:var(--card-paper)}
+.grid-tile h2{margin:0;font-size:2rem;font-weight:700;line-height:1.05}
+.grid-tile p{margin:0;align-self:flex-end;font-size:2rem;font-weight:700;line-height:1;text-align:right}
+
+/* Dish card */
+.dish-card{position:relative;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:.75rem;width:100%;min-height:38rem;padding:1rem 2rem;overflow:hidden;font-size:3rem;font-weight:700;line-height:1;color:var(--card-ink)}
+.dish-card.tone-yellow{background:var(--card-yellow)}
+.dish-card.tone-ink{background:var(--card-ink);color:var(--card-paper)}
+.dish-card.tone-cream{background:var(--card-paper);color:var(--card-ink);outline:3px solid var(--card-ink);outline-offset:-3px}
+.dish-info{width:100%}
+.dish-head{display:flex;justify-content:space-between;align-items:center;width:100%;margin-bottom:.5rem}
+.dish-format{font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;font-weight:600}
+.dish-mark{display:block;width:3rem;height:3rem;background:currentColor;mask:url("../assets/g-mark.svg") center/contain no-repeat;-webkit-mask:url("../assets/g-mark.svg") center/contain no-repeat}
+.dish-name{margin:0;font-size:3rem;line-height:.9;font-weight:700;text-transform:uppercase;overflow-wrap:anywhere}
+.dish-note{margin:0;min-height:3.5rem;font-size:1.125rem;line-height:1;text-transform:uppercase;font-weight:700}
+
+/* Image panel (overlaps the title block like the reference) */
+.dish-info{position:relative;z-index:3}
+.dish-panel{position:relative;z-index:3;display:flex;align-items:center;justify-content:center;width:100%;height:17.5rem;margin-top:-3.5rem;background:var(--panel);transition:background-color .3s}
+.tone-yellow{--panel:var(--card-ink)}
+.tone-ink{--panel:var(--card-yellow)}
+.tone-cream{--panel:var(--card-yellow)}
+.dish-img,.dish-placeholder{position:relative;z-index:5;max-width:60%;max-height:80%;object-fit:contain;transform:scale(.7)}
+.dish-placeholder{width:9rem;height:9rem;background:var(--panel-ink,var(--card-paper));mask:url("../assets/g-mark.svg") center/contain no-repeat;-webkit-mask:url("../assets/g-mark.svg") center/contain no-repeat}
+.tone-yellow .dish-placeholder{--panel-ink:var(--card-yellow)}
+.tone-ink .dish-placeholder,.tone-cream .dish-placeholder{--panel-ink:var(--card-ink)}
+
+
+@media(max-width:991px){
+  .cards-grid{grid-template-columns:1fr}
+  .grid-tile{min-height:8rem}
+  .grid-tile p{display:none}
+  .dish-card{min-height:30rem}
+  .dish-name{font-size:3.2rem}
+  .dish-panel{margin-top:0}
+  .dish-img,.dish-placeholder{transform:scale(1)}
+}
+@media(max-width:767px){
+  .grid-tile{justify-content:center;padding:1rem}
+  .grid-tile h2{font-size:1.5rem}
+  .dish-card{min-height:0;padding:1rem}
+  .dish-note{min-height:0;font-size:.825rem}
+  .dish-panel{height:10rem}
+  }

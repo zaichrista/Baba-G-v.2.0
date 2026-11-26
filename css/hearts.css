@@ -1,0 +1,6 @@
+/* REVIEW HEARTS — "live like" hearts rising from behind Find us (Sahtein), one stream either side of the review cards.
+   The layer lives in the pinned headline block: after the headline, so hearts pass in front of it; the cards (z 2)
+   and Find us (z 5) sit above that whole block, so hearts pass behind both. */
+.review-hearts{position:absolute;inset:0;z-index:2;pointer-events:none}
+.review-heart{position:absolute;left:0;top:0;display:block;opacity:0;will-change:transform,opacity}
+.review-heart svg{display:block;width:100%;height:100%}

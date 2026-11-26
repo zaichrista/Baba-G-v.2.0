@@ -1,0 +1,28 @@
+/* Franchise page: builds on catering.css */
+.franchise-hero-mark{display:flex;align-items:center;justify-content:center;padding:24px 0}
+.franchise-hero-mark img{width:100%;max-width:360px;height:auto;filter:drop-shadow(12px 16px 0 #1e1e1e);transform:rotate(-6deg)}
+.franchise-proof{background:var(--catering-ink);color:var(--palette-accent);padding:44px 6%}
+.franchise-proof dl{display:grid;grid-template-columns:repeat(4,1fr);gap:32px;margin:0}
+.franchise-proof dt{font-size:14px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;opacity:.8}
+.franchise-proof dd{font-size:clamp(20px,2.2vw,30px);line-height:1.2;letter-spacing:-.03em;margin:12px 0 0;font-weight:700}
+.franchise-offer,.franchise-numbers{padding:100px 6%}
+.franchise-offer{background:var(--palette-paper)}
+.franchise-numbers{background:var(--palette-accent)}
+.franchise-steps{list-style:none;counter-reset:step;display:grid;grid-template-columns:repeat(3,1fr);gap:36px;padding:0;margin:56px 0 0}
+.franchise-steps li{counter-increment:step;border-top:2px solid var(--catering-ink);padding-top:22px}
+.franchise-steps li:before{content:counter(step,decimal-leading-zero);font-size:14px;font-weight:600;letter-spacing:.08em}
+.franchise-steps p{font-size:17px;line-height:1.65;margin:0;max-width:28em}
+.franchise-numbers table{width:100%;border-collapse:collapse;margin-top:56px}
+.franchise-numbers th,.franchise-numbers td{text-align:left;padding:20px 0;border-bottom:1px solid #1e1e1e55;font-size:clamp(17px,1.6vw,22px);line-height:1.4;vertical-align:top}
+.franchise-numbers th{font-weight:600;width:55%}
+.franchise-fit{padding-top:100px}
+/* Draft markers: remove each .tbc span as the content is confirmed. */
+.tbc{background:#fff3a3;color:#1e1e1e;font-size:.8em;font-style:normal;font-weight:600;padding:.1em .4em;border-radius:3px}
+@media(max-width:800px){
+ .franchise-proof dl{grid-template-columns:1fr 1fr;gap:28px 20px}
+ .franchise-steps{grid-template-columns:1fr;margin-top:40px}
+ .franchise-offer,.franchise-numbers{padding:72px 6%}
+ .franchise-numbers th,.franchise-numbers td{display:block;width:100%;padding:12px 0 0;border:0}
+ .franchise-numbers td{padding-bottom:14px;border-bottom:1px solid #1e1e1e55}
+}
+.franchise-page .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

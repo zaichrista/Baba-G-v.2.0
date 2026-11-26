@@ -1,4 +1,4 @@
-/* measures the height of the pinned lower block (Find us + Opening hours) and exposes it as --closing-h */
+/* Measures Find us for the shared viewport, sticky threshold, and reviews overlap. */
 (() => {
   const stage = document.querySelector('.closing-stage');
   const stack = stage && stage.querySelector('.closing-stack');

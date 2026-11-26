@@ -10,6 +10,9 @@
    footer-hero is in view, so the last screen is pixel-identical to the first screen.
    Nothing else on the page is moved or restyled. */
 (() => {
+  /* Always open on the hero: the browser must not restore an old scroll position (on this looping page that can be
+     the footer copy of the hero, with the closing section above it). Links with a #hash still go where they point. */
+  try { history.scrollRestoration = 'manual'; } catch (e) {}  // (no-op outside a browser)
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const main = document.querySelector('main');
   const hero = main && main.querySelector(':scope > .hero');
@@ -74,10 +77,24 @@
   gsap.ticker.add(t => lenis.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);
 
+  /* "Contact" in the hero nav: the contact strip is the end of the loop, so go UP to it instead of down through the page.
+     The hero and its footer copy are identical, so scrolling up from the hero wraps to the end seamlessly. */
+  addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('.site-nav a[href="#visit"]');
+    if (!a) return;
+    e.preventDefault(); e.stopPropagation();
+    const target = loop - innerHeight;                     // contact strip sitting at the bottom of the window
+    const up = ((lenis.scroll - target) % loop + loop) % loop;
+    lenis.scrollTo(lenis.animatedScroll - up, { duration: reduced ? 0 : 1.4, immediate: reduced, force: true });
+  }, true);
+
   let ft;   // the first colour circle takes 0.5s to grow in, so copy the section once things have settled
   const refresh = () => { measure(); lenis.resize(); ScrollTrigger.refresh(); clearTimeout(ft); ft = setTimeout(buildFiller, 900); };
   refresh();
-  addEventListener('load', refresh);
+  const toTop = () => { if (typeof location !== 'undefined' && location.hash) return; if (typeof scrollTo === 'function') scrollTo(0, 0); if (typeof lenis.scrollTo === 'function') lenis.scrollTo(0, { immediate: true, force: true }); };
+  toTop();
+  addEventListener('load', () => { refresh(); toTop(); });
+  addEventListener('pageshow', e => { if (e.persisted) toTop(); });
   let rt; addEventListener('resize', () => { measure(); clearTimeout(rt); rt = setTimeout(refresh, 450); });
   document.fonts && document.fonts.ready.then(refresh);
 })();

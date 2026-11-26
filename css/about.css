@@ -1,0 +1,66 @@
+/* A full-screen invitation on the home page. */
+.about-invitation{background:#1e1e1e;color:var(--palette-paper);min-height:100svh;padding:36px 7% 28px;display:flex;flex-direction:column;position:relative;overflow:hidden}.about-invitation-top,.about-invitation-bottom{display:flex;align-items:center;justify-content:space-between;gap:24px;font-size:9px;letter-spacing:1.5px;line-height:1.5}.about-invitation-grid{flex:1;display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:10%;padding:60px 0 72px}.handwritten-note{font-family:'Archivo','Helvetica Neue',Arial,sans-serif;font-size:21px;line-height:1.5;margin:0 0 20px;transform:rotate(-3deg);color:var(--palette-accent)}.about-invitation h2{font-family:'Archivo','Helvetica Neue',Arial,sans-serif;font-size:clamp(72px,8vw,124px);font-weight:400;line-height:.88;letter-spacing:-3px;margin:0}.about-invitation h2 em{font-weight:400;color:var(--palette-accent)}.about-invitation-copy>p:not(.handwritten-note){font-size:14px;line-height:1.9;margin:31px 0 25px}.about-story-link{display:inline-flex;align-items:center;justify-content:space-between;gap:60px;border-bottom:1px solid color-mix(in srgb, var(--palette-paper) 62.75%, transparent);padding:12px 0;font-size:14px}.about-story-link>span{font-size:24px;transition:transform .2s}.about-story-link:hover>span{transform:translate(4px,-4px)}.about-invitation-image{position:relative;padding:14px 0 30px}.about-invitation-image:before{content:'';position:absolute;inset:0 16px 45px -15px;border:2px solid var(--palette-accent);transform:rotate(-4deg);pointer-events:none}.about-photo-slot{aspect-ratio:4/5;max-height:580px;position:relative;background:#1e1e1e;color:var(--palette-paper);display:flex;align-items:center;justify-content:center;flex-direction:column;overflow:hidden;isolation:isolate}.about-photo-slot:before{content:'';position:absolute;inset:0;background:url('../assets/floral.svg') center/cover;opacity:.24;z-index:-1}.about-photo-slot>svg{width:53%;max-width:250px;fill:none;stroke:currentColor;stroke-width:1;opacity:.55}.about-photo-label{position:absolute;top:24px;left:22px;right:22px;font-size:7px;line-height:1.5;letter-spacing:1.5px}.about-photo-note{font-size:10px;letter-spacing:.4px;opacity:.8;margin:14px 18px 0;text-align:center}.about-photo-scribble{position:absolute;bottom:-11px;right:-13px;font-family:'Archivo','Helvetica Neue',Arial,sans-serif;font-size:29px;line-height:1.2;transform:rotate(-8deg);color:var(--palette-accent)}.about-invitation-bottom{border-top:1px solid color-mix(in srgb, var(--palette-paper) 23.14%, transparent);padding-top:20px;font-size:8px;letter-spacing:1px}.about-invitation-bottom>span:last-child{display:flex;align-items:center;gap:26px}.about-invitation-bottom>span:last-child>span{font-size:18px}
+/* About page: ordinary browser scrolling, no scripted movement. */
+.about-page{background:var(--palette-accent);color:#1e1e1e}
+.about-page main{position:relative}
+
+/* Meet BABA: split screen */
+.about-page .about-meet{position:relative;min-height:100svh;padding:0;overflow:hidden;isolation:isolate;background:linear-gradient(to bottom,var(--palette-accent) 50%,#1e1e1e 50%)}
+.about-page .about-meet-title{position:absolute;top:50%;left:50%;transform:translateX(-50%);display:flex;align-items:flex-start;justify-content:center;gap:2.5vw;width:max-content;height:0;margin:0;color:#1e1e1e;font-size:18vw;font-weight:400;white-space:nowrap;text-transform:none!important;line-height:.85;letter-spacing:-.055em}
+.about-meet-title>span{display:block;line-height:.85}
+.about-meet-word{transform:translateY(calc(-100% + .16em))}
+.about-baba-word{color:var(--palette-accent);transform:translateY(-.16em)}
+
+/* Stories: text scrolls past on the right while the photos stick on the left and stack. */
+.about-stories{display:grid;grid-template-columns:100%}
+.about-chapter{grid-column:1;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:10svh 4% 10svh 38%}
+.about-chapter-1{grid-row:1}
+.about-chapter-2{grid-row:2}
+.about-chapter-3{grid-row:3}
+.about-on-orange{background:var(--palette-accent);color:#1e1e1e}
+.about-on-black{background:#1e1e1e;color:var(--palette-accent)}
+.about-shot{grid-column:1;justify-self:start;align-self:start;position:sticky;top:20svh;z-index:2;width:27%;height:60svh;margin:20svh 0 20svh 4%}
+.about-shot-1{grid-row:1/4;rotate:-6deg}
+.about-shot-2{grid-row:2/4;rotate:4deg}
+.about-shot-3{grid-row:3/4;rotate:-1deg}
+.about-page :is(.about-portrait-placeholder,.about-food-placeholder,.about-place-placeholder){width:100%;height:100%;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#d6c5a8;color:#1e1e1e;overflow:hidden;box-shadow:0 12px 36px #0006}
+.about-page :is(.about-portrait-placeholder,.about-food-placeholder,.about-place-placeholder) svg{width:75%;height:62%;fill:none;stroke:currentColor;stroke-width:1;opacity:.4}
+.about-page :is(.about-portrait-placeholder,.about-food-placeholder,.about-place-placeholder)>span{position:absolute;bottom:24px;left:16px;right:16px;text-align:center;font-size:12px;letter-spacing:.1em}
+.about-page .about-food-placeholder>span:first-child{top:24px;bottom:auto}
+
+/* Every line of copy shares the heading's size and weight, in sentence case.
+   :not(#_) outranks the site-wide uppercase heading rule in style.css. */
+.about-page .about-chapter :is(h2,p,address,a):not(#_){font-size:clamp(24px,2.9vw,46px);font-weight:800!important;font-style:normal;line-height:1.1!important;letter-spacing:-.03em!important;text-transform:none!important;margin:0 0 .45em}
+.about-page h2 br{display:none}
+.about-page h2 em{font-style:normal}
+.about-inline-link{display:inline-flex;align-self:flex-start;align-items:center;gap:.5em;border-bottom:1px solid currentColor}
+.about-chapter>div{display:flex;flex-direction:column}
+
+/* Closing: black on the orange half, orange on the black half. */
+.about-page .about-last-word{display:flex;flex-direction:column;min-height:100svh;text-align:center}
+.about-ask{flex:1 0 50svh;display:flex;justify-content:center;padding:20px 4%}
+.about-ask-top{align-items:flex-end;background:var(--palette-accent);color:#1e1e1e}
+.about-ask-bottom{align-items:flex-start;background:#1e1e1e;color:var(--palette-accent)}
+.about-ask-words{display:flex;flex-direction:column;align-items:center}
+.about-ask-bottom .about-ask-words{gap:28px}
+.about-ask p{margin:0}
+.about-ask .about-question{font-size:clamp(44px,9vw,144px);font-weight:800;line-height:.9;letter-spacing:-.035em;text-transform:uppercase}
+.about-ask .about-enough{font-size:clamp(20px,2.2vw,32px);font-weight:600;line-height:1.3;margin-bottom:28px;text-transform:none}
+.about-menu-pill{display:inline-flex;align-items:center;justify-content:space-between;gap:28px;max-width:100%;min-height:72px;padding:8px 8px 8px 28px;border-radius:999px;background:var(--palette-accent);color:#1e1e1e;font-size:clamp(16px,1.6vw,22px);font-weight:600;line-height:1.2}
+.about-menu-arrow{display:flex;align-items:center;justify-content:center;flex-shrink:0;width:56px;height:56px;border-radius:50%;background:#1e1e1e;color:var(--palette-accent);font-size:30px}
+.about-menu-pill:active{transform:scale(.98)}
+.about-page .skip{z-index:60}
+
+/* Phones: each section is one screen, split between text and photo. */
+@media(max-width:700px){
+  .about-stories{display:flex;flex-direction:column}
+  .about-chapter{flex:none;min-height:50svh;padding:32px 7% 20px}
+  .about-chapter-1{padding-top:72px}
+  .about-shot{position:static;rotate:none;align-self:stretch;width:auto;height:50svh;margin:0}
+  .about-page :is(.about-portrait-placeholder,.about-food-placeholder,.about-place-placeholder){box-shadow:none}
+  .about-page :is(.about-portrait-placeholder,.about-food-placeholder,.about-place-placeholder) svg{max-height:240px}
+  .about-page .about-chapter :is(h2,p,address,a):not(#_){font-size:clamp(20px,6vw,28px)}
+  .about-ask{padding:20px 6%}
+  .about-menu-pill{min-height:62px;padding:7px 7px 7px 20px;gap:16px}
+  .about-menu-arrow{width:46px;height:46px;font-size:26px}
+}

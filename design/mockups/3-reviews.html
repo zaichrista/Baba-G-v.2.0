@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reviews</title>
+
+<!--
+  STANDALONE PIECE 3 — REVIEWS SCROLL SECTION
+  Reconstructed from rumbekeplatse.be (measurements taken from the live page at 1440×900).
+
+  WHAT IT DOES
+  • A giant "Reviews" headline (200px Instrument Serif, red) is pinned to the
+    viewport (position: sticky) while the whole section scrolls.
+  • Frosted-glass review cards (white 50% + 8px blur, 24px radius) scroll UP OVER the
+    headline, so the words slip behind the glass.
+  • Cards alternate left / right: odd ones shift −190px, even ones +190px
+    (the original CSS:  (100% − 600px) / 4).
+  • As you scroll, odd cards tilt to −6° and even cards to +6° — scrubbed to scroll
+    position from "section top at 110% of viewport" to "section bottom at −10%".
+  • A little tilted sticker sits to the left of the headline.
+  MOBILE (<768px): cards go full width, no sideways offset.
+
+  TO USE
+  • Replace the five placeholder reviews (search "REVIEW").
+  • Replace the sticker (search "STICKER") with your own image/SVG.
+  • Colours + fonts are CSS variables at the top.
+-->
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500&family=Instrument+Serif&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --bg:#f2f2f2;           /* section background  */
+    --ink:#67242b;          /* card text (maroon)  */
+    --accent:#fc3845;       /* headline + stars    */
+    --page:#67242b;         /* page background behind the section */
+    --card:rgba(255,255,255,.5);
+    --font-display:'Instrument Serif',serif;
+    --font-body:'Archivo',sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--page);font-family:var(--font-body);font-weight:500;color:var(--ink)}
+
+  .filler{min-height:80vh;display:grid;place-items:center;color:#f2d9d3;font-family:var(--font-display);font-size:clamp(28px,4vw,56px);text-align:center;padding:2rem}
+
+  /* ---------- section ---------- */
+  .reviews-scroll-section{
+    background:var(--bg);
+    padding:0 72px;
+    overflow:clip;                            /* clips rotated card corners WITHOUT becoming a scroll container (overflow:hidden would break the sticky headline) */
+    position:relative;
+  }
+  .e-con-inner{
+    width:100%;max-width:min(100%,1800px);margin-inline:auto;
+    display:flex;flex-direction:column;gap:32px;
+  }
+
+  /* the pinned headline block: one viewport tall, sticks to top while cards slide over it */
+  .reviews-title-wrap{
+    position:sticky;top:0;z-index:1;
+    height:100vh;height:100dvh;
+    display:flex;align-items:center;justify-content:center;
+    padding:128px 0;
+  }
+  .reviews-title{
+    position:absolute;top:50%;left:50%;
+    transform:translate(-50%,-50%);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    z-index:1;
+  }
+  .reviews-title h2{
+    font-family:var(--font-display);font-weight:400;
+    font-size:200px;line-height:160px;letter-spacing:-.03em;
+    color:var(--accent);text-align:center;white-space:nowrap;
+  }
+  /* sticker, sits just up-left of the headline */
+  .sticker{
+    position:absolute;z-index:1;top:-16px;left:-128px;width:128px;
+    transform:rotate(-10deg);
+  }
+  .sticker svg{display:block;width:128px;height:auto}
+
+  /* the scrolling column of cards, sits on top of the headline */
+  .reviews-cards-wrap{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;padding-bottom:128px}
+  .reviews-list{display:flex;flex-direction:column;gap:128px;width:100%;align-items:center}
+  .review-item{width:100%;display:flex;justify-content:center}
+
+  @media (min-width:768px){
+    /* alternate sides — original: translateX(± (100% − 600px) / 4) */
+    .review-item:nth-child(odd)  .review-listing-item{transform:translateX(-190px)}
+    .review-item:nth-child(even) .review-listing-item{transform:translateX(190px)}
+  }
+
+  .review-listing-item{
+    width:600px;max-width:100%;
+    display:flex;flex-direction:column;gap:48px;
+    padding:32px;border-radius:24px;
+    background:var(--card);
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    will-change:transform;
+  }
+  /* GSAP writes its rotation into the same transform, so sideways offset is done with `x` in JS
+     (the CSS translateX above is only the no-JS fallback). */
+
+  .stars{display:flex;gap:4px}
+  .stars svg{width:16px;height:16px;fill:var(--accent);margin:0 2px 2px 0}
+  .stars svg.off{fill:rgba(252,56,69,.2)}
+
+  .review-quote,.review-name{
+    font-family:var(--font-body);font-weight:500;font-size:16px;line-height:1.2;
+    letter-spacing:-.03em;text-transform:uppercase;
+  }
+  .review-quote{color:var(--ink)}
+  .review-name{color:rgba(103,36,43,.314)}
+
+  @media (max-width:767px){
+    .reviews-scroll-section{padding:0 20px}
+    .reviews-title h2{font-size:clamp(84px,26vw,140px);line-height:.8}
+    .sticker{left:-72px;width:84px}.sticker svg{width:84px}
+    .review-listing-item{padding:24px;gap:32px}
+    .reviews-list{gap:48px}
+  }
+</style>
+</head>
+<body>
+
+<div class="filler">scroll down ↓</div>
+
+<section class="reviews-scroll-section" id="reviews">
+  <div class="e-con-inner">
+
+    <!-- pinned headline -->
+    <div class="reviews-title-wrap">
+      <div class="reviews-title">
+        <div class="sticker" aria-hidden="true">
+          <!-- STICKER: replace with your own artwork (png / svg). This is a neutral placeholder. -->
+          <svg viewBox="0 0 128 148" fill="none">
+            <rect x="8" y="14" width="104" height="124" rx="6" fill="#fff" stroke="#e7c9c4" stroke-width="2" transform="rotate(-4 60 76)"/>
+            <path d="M34 100c8-30 14-50 26-50s16 20 30 34" stroke="#fc3845" stroke-width="4" stroke-linecap="round" fill="none"/>
+            <text x="62" y="124" text-anchor="middle" font-family="Instrument Serif, serif" font-style="italic" font-size="20" fill="#fc3845">sticker</text>
+          </svg>
+        </div>
+        <h2>Reviews</h2>
+      </div>
+    </div>
+
+    <!-- scrolling cards -->
+    <div class="reviews-cards-wrap">
+      <div class="reviews-list" id="list">
+
+        <!-- ======= REVIEW 1 (placeholder) ======= -->
+        <div class="review-item"><article class="review-listing-item">
+          <div class="stars" role="img" aria-label="Rating 5 out of 5"></div>
+          <p class="review-quote">Placeholder review — lovely food, quick service and friendly people. I can only recommend it!</p>
+          <p class="review-name">Customer Name</p>
+        </article></div>
+
+        <!-- ======= REVIEW 2 (placeholder, longer) ======= -->
+        <div class="review-item"><article class="review-listing-item">
+          <div class="stars" role="img" aria-label="Rating 5 out of 5"></div>
+          <p class="review-quote">Placeholder review — this is where a longer review goes. Crispy, fresh and exactly what we were hoping for. We came in for a quick bite and ended up staying for a second round. The team remembered our order the next week, which says it all. Highly recommended for families and groups.</p>
+          <p class="review-name">Another Customer</p>
+        </article></div>
+
+        <!-- ======= REVIEW 3 (placeholder) ======= -->
+        <div class="review-item"><article class="review-listing-item">
+          <div class="stars" role="img" aria-label="Rating 5 out of 5"></div>
+          <p class="review-quote">Placeholder review — best in town, hands down. Portions are generous and the sauces are unreal.</p>
+          <p class="review-name">Third Customer</p>
+        </article></div>
+
+        <!-- ======= REVIEW 4 (placeholder, medium) ======= -->
+        <div class="review-item"><article class="review-listing-item">
+          <div class="stars" role="img" aria-label="Rating 5 out of 5"></div>
+          <p class="review-quote">Placeholder review — always hot, always on time, and always a smile at the counter. We order every Friday without fail.</p>
+          <p class="review-name">Fourth Customer</p>
+        </article></div>
+
+        <!-- ======= REVIEW 5 (placeholder) ======= -->
+        <div class="review-item"><article class="review-listing-item">
+          <div class="stars" role="img" aria-label="Rating 5 out of 5"></div>
+          <p class="review-quote">Placeholder review — tastes just like it should. Will be back again very soon.</p>
+          <p class="review-name">Fifth Customer</p>
+        </article></div>
+
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="filler">…and the page carries on</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+(() => {
+  gsap.registerPlugin(ScrollTrigger);
+
+  /* ---------- build the star rows (set data-rating on a card to change it; default 5) ---------- */
+  const STAR = '<svg viewBox="0 0 1000 1000" aria-hidden="true"><path d="M500 52l141 285 314 46-227 221 54 313-282-148-282 148 54-313L45 383l314-46z"/></svg>';
+  document.querySelectorAll('.review-listing-item').forEach(card => {
+    const rating = Number(card.dataset.rating || 5);
+    card.querySelector('.stars').innerHTML = Array.from({ length: 5 }, (_, i) =>
+      STAR.replace('<svg', i < rating ? '<svg' : '<svg class="off"')).join('');
+  });
+
+  /* ---------- scroll-scrubbed tilt ---------- */
+  const section = document.getElementById('reviews');
+  const items   = [...section.querySelectorAll('.review-item')];
+  const odd     = items.filter((_, i) => i % 2 === 0).map(el => el.querySelector('.review-listing-item'));   // 1st, 3rd, 5th…
+  const even    = items.filter((_, i) => i % 2 === 1).map(el => el.querySelector('.review-listing-item'));   // 2nd, 4th…
+  const wide    = matchMedia('(min-width: 768px)');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // JS owns the transform from here on: sideways offset (x) + rotation share one matrix
+  const X = 190;
+  function setOffsets(){
+    gsap.set(odd,  { x: wide.matches ? -X : 0 });
+    gsap.set(even, { x: wide.matches ?  X : 0 });
+  }
+  setOffsets();
+  wide.addEventListener('change', setOffsets);
+
+  if (!reduced){
+    const tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: section,
+        start: 'top 110%',
+        end: 'bottom -10%',
+        scrub: true
+      }
+    });
+    tl.fromTo(odd,  { rotation: 0 }, { rotation: -6, ease: 'none' }, 0)
+      .fromTo(even, { rotation: 0 }, { rotation:  6, ease: 'none' }, 0);
+  }
+})();
+</script>
+</body>
+</html>

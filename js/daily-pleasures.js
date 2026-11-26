@@ -66,8 +66,10 @@
   }
 
   /* ---------- 4. DESKTOP: scroll drives x + rotation ---------- */
-  function render(p, immediate = false){
+  const HOLD = .07;                                           // first 7% of the scroll: first circle stays centred while the whole section settles into view
+  function render(raw, immediate = false){
     if (!desktop.matches) return;
+    const p = Math.max(0, (raw - HOLD) / (1 - HOLD));
     gsap.set(track, { x: -p * travel });
     medias.forEach((m, i) => gsap.set(m, { rotation: reduced ? 0 : (i % 2 === 0 ? -1 : 1) * p * 180 * (items.length - 1) }));
     index = getIndex(p);

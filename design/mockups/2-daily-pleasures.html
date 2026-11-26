@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily Pleasures</title>
+
+<!--
+  STANDALONE PIECE 2 — "DAILY PLEASURES" SCROLL SECTION
+  Reconstructed from delice.ca (layout, maths, timings and colours mirror the original).
+
+  WHAT IT DOES (desktop, ≥1001px)
+  • The section pins (position: sticky) for ~187rem of scroll.
+  • Vertical scroll drives a HORIZONTAL track: progress×(trackWidth − itemWidth).
+  • Every round image spins — even items one way, odd items the other
+    (180° per slide of travel).
+  • A big circle of colour grows out of the centre each time a new slide becomes
+    active (scale 0→1, 0.5s power2.out). The previous colour stays behind it.
+  • "Daily Pleasures" is set on a circular SVG path that arcs over the images.
+  MOBILE (≤1000px): becomes a swipeable scroll-snap carousel with prev/next
+  buttons; the colour circles still change per slide.
+
+  TO USE
+  • Replace each <img src="…"> placeholder (search "PLACEHOLDER") with your photo.
+    Square images, transparent PNG cut-outs look best (they sit inside a circle with 11.7% padding).
+  • Edit the <h3>, the italic line and the small line per slide.
+  • Colours are CSS variables in :root.
+  • Fonts: the original uses licensed fonts (Ivy Mode / Miller Banner / Filson Soft).
+    Close free stand-ins are loaded below; swap the three --font-* variables when you have the real ones.
+-->
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Newsreader:ital,wght@1,400&family=Nunito:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --primary-500:#de2b2b;
+    --secondary-500:#91964f;
+    --neutral-300:#f8efdc;
+    --cyan-500:#75c2bd;
+    --orange-500:#e58833;
+    --blue-500:#263150;
+
+    --font-display:'Fraunces',serif;          /* ≈ Ivy Mode 600   */
+    --font-italic:'Newsreader',serif;         /* ≈ Miller Banner Italic */
+    --font-body:'Nunito',sans-serif;          /* ≈ Filson Soft    */
+
+    --promotion-media-size:min(34rem, 55vh);
+    --container-spacing-md:clamp(32px, 20.7324px + 3.0047vw, 4rem);
+    --section-spacing:clamp(64px, 41.4648px + 6.00939vw, 8rem);
+    --vw-diagonal:2000px;                     /* set by JS */
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--neutral-300);color:var(--primary-500);font-family:var(--font-body);line-height:1.5;font-size:16px}
+  img{display:block;max-width:100%}
+
+  /* demo filler so you can see the section scroll in/out */
+  .filler{min-height:70vh;display:grid;place-items:center;font-family:var(--font-display);font-size:clamp(32px,5vw,64px);text-align:center;padding:2rem}
+
+  /* ---------- section ---------- */
+  .o-section{padding:var(--section-spacing) 0;overflow:clip}
+  .o-container{max-width:120rem;width:100%;margin-inline:auto;padding-inline:var(--container-spacing-md)}
+
+  .c-promotions{
+    --promotions-title-to-promotion-media-scale:.35;
+    --promotions-title-size:calc(var(--promotion-media-size) + calc(544 * var(--promotions-title-to-promotion-media-scale) * 1px));
+    color:var(--neutral-300);
+    isolation:isolate;                        /* keeps the z-index:-30 circles inside this block */
+    position:relative;
+  }
+  @media (max-height:989.091px){
+    .c-promotions{--promotions-title-size:calc(var(--promotion-media-size) + calc(55 * var(--promotions-title-to-promotion-media-scale) * 1vh))}
+  }
+  /* this block is what creates the scroll distance */
+  @media (min-width:1001px){ .c-promotions::after{content:"";display:block;height:187.5rem} }
+
+  .c-promotions_sticky{
+    --title-offset:calc((var(--promotions-title-size) - var(--promotion-media-size)) / 2);
+    --promotion-content-height:12.5rem;
+  }
+  @media (min-width:1001px){
+    .c-promotions_sticky{
+      position:sticky;
+      top:calc(50% - (var(--title-offset) + var(--promotion-media-size) + var(--promotion-content-height)) / 2);
+      padding-top:var(--title-offset);
+    }
+  }
+  @media (max-width:1000px){ .c-promotions_sticky{position:relative} }
+
+  /* growing colour circles */
+  .c-promotions_backsplash{
+    position:absolute;top:50%;left:50%;
+    width:var(--vw-diagonal);aspect-ratio:1;border-radius:50%;
+    background-color:var(--background-color);
+    pointer-events:none;z-index:-30;
+    transform:translate(-50%,-50%) scale(0);
+  }
+
+  /* curved title */
+  .c-promotions_title{
+    position:absolute;top:0;left:50%;transform:translateX(-50%);
+    width:var(--promotions-title-size);height:var(--promotions-title-size);
+    overflow:visible;color:var(--neutral-300);
+  }
+  .c-promotions_title text{
+    font-family:var(--font-display);font-weight:600;line-height:1;
+    font-size:max(40px,min(31.5493px + 2.25352vw,4rem));
+    letter-spacing:.03em;
+  }
+  @media (max-width:1000px){ .c-promotions_title{display:none} }
+
+  /* track + items */
+  .c-promotions_track{display:flex}
+  @media (min-width:1001px){
+    .c-promotions_track{display:inline-flex;position:relative;left:calc(50% - var(--promotion-media-size) / 2);align-items:flex-start;gap:8rem;will-change:transform}
+  }
+  .c-promotion{display:flex;flex-direction:column;align-items:center;gap:2rem;flex:0 0 auto}
+  .c-promotion_media{
+    position:relative;overflow:hidden;border-radius:50%;
+    width:var(--promotion-media-size);max-width:100%;height:var(--promotion-media-size);aspect-ratio:1;
+    background-color:var(--neutral-300);
+    will-change:transform;
+  }
+  .c-promotion_image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;padding:11.7647%}
+  .c-promotion_content{display:flex;flex-direction:column;align-items:center;text-align:center;gap:.5rem;width:var(--promotion-media-size);max-width:90vw}
+  .c-promotion_content h3{
+    font-family:var(--font-display);font-weight:600;line-height:1;
+    font-size:max(32px,min(26.3662px + 1.50235vw,3rem));
+  }
+  .c-promotion_content .title-small{
+    font-family:var(--font-italic);font-style:italic;font-weight:400;line-height:1.25;
+    font-size:max(20px,min(18.5915px + .375587vw,1.5rem));
+  }
+
+  /* ---------- mobile carousel ---------- */
+  @media (max-width:1000px){
+    .c-promotions_track{
+      overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;
+      gap:var(--container-spacing-md);padding-bottom:1rem;
+    }
+    .c-promotions_track::-webkit-scrollbar{display:none}
+    .c-promotion{width:100%;scroll-snap-align:center}
+    .c-promotion_media{width:var(--promotion-media-size);max-width:100%;height:auto}
+    .c-promotion_content{margin-top:3rem;padding-top:2rem}
+  }
+  /* prev / next buttons (mobile only) */
+  .c-promotions_actions{display:none}
+  @media (max-width:1000px){
+    .c-promotions_actions{
+      display:inline-flex;position:absolute;left:50%;transform:translateX(-50%);z-index:10;
+      top:calc(min(100vw - var(--container-spacing-md) * 2, var(--promotion-media-size)) + 2rem);
+    }
+  }
+  .o-carousel_btn{
+    position:relative;z-index:10;width:3rem;height:3rem;display:flex;align-items:center;justify-content:center;
+    background:transparent;color:currentColor;border:1px solid currentColor;cursor:pointer;font:inherit;
+  }
+  .o-carousel_btn.-next{border-left:0}
+  .o-carousel_btn::before{
+    content:"";position:absolute;inset:0;z-index:-10;background:var(--neutral-300);
+    clip-path:inset(100% 0 0);transition:clip-path .4s cubic-bezier(.23,1,.32,1);
+  }
+  .o-carousel_btn:hover::before,.o-carousel_btn:focus-visible::before{clip-path:inset(0)}
+  .o-carousel_btn svg{width:1rem;height:1rem;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round;transition:stroke .4s cubic-bezier(.23,1,.32,1)}
+  .o-carousel_btn:hover svg,.o-carousel_btn:focus-visible svg{stroke:var(--primary-500)}
+
+  .u-accessibility-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  @media (prefers-reduced-motion:reduce){ .c-promotions_backsplash{transition:none} }
+</style>
+</head>
+<body>
+
+<div class="filler">scroll down ↓</div>
+
+<section class="o-section">
+  <div class="o-section_inner">
+    <div class="o-container">
+
+      <div class="c-promotions" id="promotions">
+        <div class="c-promotions_sticky" id="sticky">
+
+          <!-- one colour circle per slide (order = slide order) -->
+          <div class="c-promotions_backsplash" style="--background-color:var(--cyan-500)"></div>
+          <div class="c-promotions_backsplash" style="--background-color:var(--secondary-500)"></div>
+          <div class="c-promotions_backsplash" style="--background-color:var(--blue-500)"></div>
+          <div class="c-promotions_backsplash" style="--background-color:var(--orange-500)"></div>
+          <div class="c-promotions_backsplash" style="--background-color:var(--blue-500)"></div>
+          <div class="c-promotions_backsplash" style="--background-color:var(--primary-500)"></div>
+
+          <h2 class="u-accessibility-hidden">Daily Pleasures</h2>
+          <svg class="c-promotions_title" viewBox="0 0 736 736" aria-hidden="true" id="curved-title">
+            <defs><path id="circlePath"/></defs>
+            <text fill="currentColor"><textPath href="#circlePath" startOffset="50%" text-anchor="middle">Daily Pleasures</textPath></text>
+          </svg>
+
+          <div class="c-promotions_track" id="track">
+
+            <div class="c-promotions_actions" id="actions">
+              <button class="o-carousel_btn -prev" aria-label="Previous"><svg viewBox="0 0 16 16"><path d="M11.4 1 4.8 7.6a.5.5 0 0 0 0 .8L11.4 15"/></svg></button>
+              <button class="o-carousel_btn -next" aria-label="Next"><svg viewBox="0 0 16 16"><path d="m4.6 15 6.6-6.6a.5.5 0 0 0 0-.8L4.6 1"/></svg></button>
+            </div>
+
+            <!-- ===== SLIDES: replace the PLACEHOLDER images, edit the words ===== -->
+            <div class="c-promotion">
+              <div class="c-promotion_media"><img class="c-promotion_image" alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'%3E%3Ccircle cx='200' cy='200' r='200' fill='%23e8d5ac'/%3E%3Cg stroke='%23c9b98f' stroke-width='3' fill='none'%3E%3Ccircle cx='200' cy='200' r='120'/%3E%3Cpath d='M130 130l140 140M270 130L130 270'/%3E%3C/g%3E%3Ctext x='200' y='350' text-anchor='middle' font-family='sans-serif' font-size='22' fill='%23a8976b'%3EPLACEHOLDER 1%3C/text%3E%3C/svg%3E"><!-- PLACEHOLDER 1 --></div>
+              <div class="c-promotion_content"><h3>Happy Hour</h3><p class="title-small">Your afternoons, elevated.</p><p>Daily 2–6 pm.</p></div>
+            </div>
+
+            <div class="c-promotion">
+              <div class="c-promotion_media"><img class="c-promotion_image" alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'%3E%3Ccircle cx='200' cy='200' r='200' fill='%23e8d5ac'/%3E%3Cg stroke='%23c9b98f' stroke-width='3' fill='none'%3E%3Ccircle cx='200' cy='200' r='120'/%3E%3Cpath d='M130 130l140 140M270 130L130 270'/%3E%3C/g%3E%3Ctext x='200' y='350' text-anchor='middle' font-family='sans-serif' font-size='22' fill='%23a8976b'%3EPLACEHOLDER 2%3C/text%3E%3C/svg%3E"><!-- PLACEHOLDER 2 --></div>
+              <div class="c-promotion_content"><h3>Lunch Specials</h3><p class="title-small">Your midday break, made better.</p><p>Daily 11 am–2 pm.</p></div>
+            </div>
+
+            <div class="c-promotion">
+              <div class="c-promotion_media"><img class="c-promotion_image" alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'%3E%3Ccircle cx='200' cy='200' r='200' fill='%23e8d5ac'/%3E%3Cg stroke='%23c9b98f' stroke-width='3' fill='none'%3E%3Ccircle cx='200' cy='200' r='120'/%3E%3Cpath d='M130 130l140 140M270 130L130 270'/%3E%3C/g%3E%3Ctext x='200' y='350' text-anchor='middle' font-family='sans-serif' font-size='22' fill='%23a8976b'%3EPLACEHOLDER 3%3C/text%3E%3C/svg%3E"><!-- PLACEHOLDER 3 --></div>
+              <div class="c-promotion_content"><h3>Fish &amp; Chips</h3><p class="title-small">Crispy, golden, irresistible.</p><p>Every Tuesday 11 am–10 pm.</p></div>
+            </div>
+
+            <div class="c-promotion">
+              <div class="c-promotion_media"><img class="c-promotion_image" alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'%3E%3Ccircle cx='200' cy='200' r='200' fill='%23e8d5ac'/%3E%3Cg stroke='%23c9b98f' stroke-width='3' fill='none'%3E%3Ccircle cx='200' cy='200' r='120'/%3E%3Cpath d='M130 130l140 140M270 130L130 270'/%3E%3C/g%3E%3Ctext x='200' y='350' text-anchor='middle' font-family='sans-serif' font-size='22' fill='%23a8976b'%3EPLACEHOLDER 4%3C/text%3E%3C/svg%3E"><!-- PLACEHOLDER 4 --></div>
+              <div class="c-promotion_content"><h3>Pizza Wednesday</h3><p class="title-small">Wednesdays are made for pizza.</p><p>20% off all pizzas in delivery and take out.</p></div>
+            </div>
+
+            <div class="c-promotion">
+              <div class="c-promotion_media"><img class="c-promotion_image" alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'%3E%3Ccircle cx='200' cy='200' r='200' fill='%23e8d5ac'/%3E%3Cg stroke='%23c9b98f' stroke-width='3' fill='none'%3E%3Ccircle cx='200' cy='200' r='120'/%3E%3Cpath d='M130 130l140 140M270 130L130 270'/%3E%3C/g%3E%3Ctext x='200' y='350' text-anchor='middle' font-family='sans-serif' font-size='22' fill='%23a8976b'%3EPLACEHOLDER 5%3C/text%3E%3C/svg%3E"><!-- PLACEHOLDER 5 --></div>
+              <div class="c-promotion_content"><h3>Unlimited Mussels &amp; Fries</h3><p class="title-small">Indulge without limits!</p><p>Every Wednesday starting at 4 pm.</p></div>
+            </div>
+
+            <div class="c-promotion">
+              <div class="c-promotion_media"><img class="c-promotion_image" alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'%3E%3Ccircle cx='200' cy='200' r='200' fill='%23e8d5ac'/%3E%3Cg stroke='%23c9b98f' stroke-width='3' fill='none'%3E%3Ccircle cx='200' cy='200' r='120'/%3E%3Cpath d='M130 130l140 140M270 130L130 270'/%3E%3C/g%3E%3Ctext x='200' y='350' text-anchor='middle' font-family='sans-serif' font-size='22' fill='%23a8976b'%3EPLACEHOLDER 6%3C/text%3E%3C/svg%3E"><!-- PLACEHOLDER 6 --></div>
+              <div class="c-promotion_content"><h3>Half-Price Wine</h3><p class="title-small">Every bottle, half price.</p><p>Every Thursday from 11 am.</p></div>
+            </div>
+            <!-- ===== /SLIDES ===== -->
+
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<div class="filler">…and the page carries on</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+(() => {
+  gsap.registerPlugin(ScrollTrigger);
+
+  const root     = document.getElementById('promotions');
+  const sticky   = document.getElementById('sticky');
+  const track    = document.getElementById('track');
+  const items    = [...track.querySelectorAll('.c-promotion')];
+  const medias   = items.map(i => i.querySelector('.c-promotion_media'));
+  const splashes = [...sticky.querySelectorAll('.c-promotions_backsplash')];
+  const desktop  = matchMedia('(min-width: 1001px)');
+  const reduced  = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- 1. curved title: draw a circle path for the text to sit on ---------- */
+  const title = document.getElementById('curved-title');
+  const textEl = title.querySelector('text');
+  const pathEl = title.querySelector('#circlePath');
+  function drawCircle(){
+    const diameter = 736;                                  // viewBox size
+    const radius   = diameter / 2;
+    const fs       = parseFloat(getComputedStyle(textEl).fontSize) || 64;
+    const r = radius - (fs * 1.5) / 2;                     // path radius, leaves room for the text height
+    const cx = radius, cy = radius + r;
+    // start at the bottom, sweep clockwise through the top → text centred at 50% lands on top
+    pathEl.setAttribute('d', `M ${cx},${cy} a ${r},${r} 0 1,1 0,-${r*2} a ${r},${r} 0 1,1 0,${r*2}`);
+  }
+
+  /* ---------- 2. sizes ---------- */
+  let trackWidth = 0, itemWidth = 0;
+  function measure(){
+    trackWidth = track.getBoundingClientRect().width;
+    itemWidth  = items[0].getBoundingClientRect().width;
+    const section = root.closest('.o-section');
+    const cs = getComputedStyle(section);
+    const pad = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+    const h = Math.max(sticky.getBoundingClientRect().height + pad, innerHeight);
+    document.documentElement.style.setProperty('--vw-diagonal', Math.sqrt(innerWidth**2 + h**2) + 'px');
+    drawCircle();
+  }
+  let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { measure(); ScrollTrigger.refresh(); }, 300); });
+
+  /* ---------- 3. colour circle: which one is on top ---------- */
+  let index = 0, oldIndex = 0;
+  function showSplash(){
+    gsap.set(splashes, { zIndex: -30 });
+    gsap.set(splashes[oldIndex], { zIndex: -20 });
+    gsap.set(splashes[index],    { zIndex: -10 });
+    if (reduced){ gsap.set(splashes[index], { scale: 1, xPercent: -50, yPercent: -50 }); return; }
+    gsap.fromTo(splashes[index],
+      { scale: 0, xPercent: -50, yPercent: -50 },
+      { scale: 1, xPercent: -50, yPercent: -50, duration: .5, ease: 'power2.out' });
+  }
+  // gsap owns the transform now — drop the CSS fallback
+  splashes.forEach(s => { s.style.transform = 'none'; gsap.set(s, { xPercent: -50, yPercent: -50, scale: 0 }); });
+
+  function getIndex(p){                                    // progress 0‥1  →  slide number
+    const n = items.length, step = 100 / (n - 1), v = p * 100;
+    if (v < step / 2) return 0;
+    if (v > 100 - step / 2) return n - 1;
+    const norm = gsap.utils.normalize(step / 2, 100 - step / 2, v);
+    return Math.floor(norm * (n - 2)) + 1;
+  }
+
+  /* ---------- 4. DESKTOP: scroll drives x + rotation ---------- */
+  const xTo = gsap.quickTo(track, 'x', { duration: .1, ease: 'power3.out' });
+  const rotTo = medias.map(m => gsap.quickTo(m, 'rotation', { duration: .2, ease: 'power3.out' }));
+
+  ScrollTrigger.create({
+    trigger: sticky,
+    start: 'center center',
+    endTrigger: root,
+    end: 'bottom bottom',
+    onUpdate: self => {
+      if (!desktop.matches) return;
+      const p = self.progress;
+      xTo(-p * trackWidth + p * itemWidth);
+      rotTo.forEach((to, i) => to((i % 2 === 0 ? -1 : 1) * p * 180 * (items.length - 1)));
+      index = getIndex(p);
+      if (index !== oldIndex) showSplash();
+      oldIndex = index;
+    }
+  });
+
+  /* ---------- 5. MOBILE: scroll-snap carousel + buttons ---------- */
+  const prev = document.querySelector('.-prev'), next = document.querySelector('.-next');
+  function slideNow(){
+    const c = track.getBoundingClientRect(); const mid = c.left + c.width / 2;
+    let best = 0, d = Infinity;
+    items.forEach((el, i) => { const r = el.getBoundingClientRect(); const dd = Math.abs(r.left + r.width / 2 - mid); if (dd < d){ d = dd; best = i; } });
+    return best;
+  }
+  function goTo(i){ items[Math.max(0, Math.min(items.length - 1, i))].scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); }
+  prev.addEventListener('click', () => goTo(slideNow() - 1));
+  next.addEventListener('click', () => goTo(slideNow() + 1));
+  let st;
+  track.addEventListener('scroll', () => {
+    if (desktop.matches) return;
+    clearTimeout(st);
+    st = setTimeout(() => { index = slideNow(); if (index !== oldIndex){ showSplash(); oldIndex = index; } }, 80);
+  }, { passive: true });
+
+  /* reset transforms when crossing the breakpoint */
+  desktop.addEventListener('change', () => {
+    gsap.set(track, { x: 0 }); medias.forEach(m => gsap.set(m, { rotation: 0 }));
+    measure(); ScrollTrigger.refresh();
+  });
+
+  measure();
+  showSplash();
+  addEventListener('load', () => { measure(); ScrollTrigger.refresh(); });
+})();
+</script>
+</body>
+</html>

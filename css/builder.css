@@ -1,0 +1,72 @@
+/* Menu page: big loud boxes on orange. Section buttons, and a tile panel for each. */
+.byo{--ink:#1e1e1e;--paper:#fefefa;--cream:#f4ede1;--orange:#f8af07;--line:#1e1e1e33;--soft:#1e1e1ea6;--round:.25rem;
+  min-height:100svh;padding:4.5rem 1rem 1rem;background:var(--orange);color:var(--ink)}
+.byo [hidden]{display:none!important}
+
+.byo-tabs{position:sticky;z-index:10;top:0;display:flex;gap:.5rem;padding:.75rem 0;background:var(--orange)}
+.byo-tabs button{flex:1;padding:1.1rem 1rem;border:3px solid var(--ink);border-radius:var(--round);background:var(--paper);color:var(--ink);font-size:1.15rem;font-weight:800;text-transform:uppercase;cursor:pointer}
+.byo-tabs button:hover{background:var(--cream)}
+.byo-tabs button[data-section=your-way]{flex:2;font-size:1.4rem}
+.byo-tabs button[aria-selected=true]{background:var(--ink);color:var(--orange)}
+
+.byo-layout{max-width:76rem;margin:0 auto}
+.byo-panel{display:grid;gap:1rem;align-content:start}
+.byo-title{margin:1.5rem 0 0;font-size:clamp(3rem,7vw,7rem);font-weight:800;line-height:.9;letter-spacing:-.04em;text-transform:uppercase}
+.byo-sub{margin:0 0 .5rem;font-size:clamp(1.15rem,2.2vw,2rem);font-weight:700;line-height:1.15}
+
+/* Dish tiles sit straight on the orange, four across. */
+.byo-tiles{clear:both;display:grid;grid-template-columns:repeat(var(--across),minmax(0,1fr));gap:.75rem}
+.byo-four{--across:4}
+.byo-chip{position:relative;display:grid;cursor:pointer}
+.byo-chip input{position:absolute;opacity:0;width:1px;height:1px}
+
+/* Have It Your Way: three big numbered steps, centred like the printed menu. */
+#panel-your-way{justify-items:center;gap:0;max-width:62rem;margin:0 auto;text-align:center}
+#panel-your-way .byo-sub{margin-top:1rem}
+.byo-step{display:grid;justify-items:center;gap:1.25rem;width:100%;padding:3rem 0 0}
+.byo-banner{position:relative;display:flex;margin:0 0 .5rem;border:3px solid var(--ink);background:var(--paper);font-family:inherit;font-size:clamp(1.2rem,3vw,2.25rem);font-weight:800;line-height:1;letter-spacing:0;text-transform:uppercase}
+.byo-banner{gap:.6em;align-items:center;padding-right:.8em}
+.byo-banner span{align-self:stretch;display:grid;place-items:center;min-width:2em;padding:.35em 0;background:var(--ink);color:var(--orange);font-size:1.2em}
+/* the little pointer under each banner */
+.byo-banner::after{content:"";position:absolute;top:calc(100% + 3px);left:50%;border:.6rem solid transparent;border-top-color:var(--ink);transform:translateX(-50%)}
+.byo-step h4{margin:.5rem 0 -.5rem;font-size:1rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.byo-chip span{display:flex;justify-content:center;align-items:center;gap:.4em;height:100%;border:3px solid var(--ink);border-radius:var(--round);background:var(--paper);font-weight:800;line-height:1.05;text-align:center;text-transform:uppercase;overflow-wrap:anywhere;transition:background-color .15s,color .15s}
+.byo-chip:hover span{background:var(--cream)}
+.byo-chip input:checked+span{background:var(--ink);color:var(--orange)}
+.byo-chip input:checked+span::before{content:"\2713" / ""}
+.byo-chip input:focus-visible+span{outline:3px solid var(--ink);outline-offset:3px}
+/* Choices shrink step by step: bases biggest, then proteins, then toppings. */
+.byo-bases,.byo-proteins{display:grid;gap:.75rem;width:100%}
+.byo-bases{grid-template-columns:repeat(3,minmax(0,1fr))}
+.byo-bases span{min-height:10rem;padding:1rem;font-size:clamp(1.25rem,3.5vw,2.75rem)}
+.byo-proteins{grid-template-columns:repeat(4,minmax(0,1fr))}
+.byo-proteins span{min-height:6rem;padding:.75rem;font-size:clamp(.95rem,1.7vw,1.4rem)}
+.byo-pills{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem}
+.byo-pills span{padding:.75rem 1.2rem;border-radius:3rem!important;font-size:.95rem}
+.byo-more{padding:.7rem 1.4rem;border:3px dashed var(--ink);border-radius:3rem;background:none;color:var(--ink);font-family:inherit;font-weight:800;text-transform:uppercase;cursor:pointer}
+.byo-more::before{content:"+ " / ""}
+.byo-more[aria-expanded=true]::before{content:"\2212 " / ""}
+.byo-more small{margin-left:.35em;font-size:.75rem;font-weight:600}
+#byo-extras span{background:var(--cream)}
+#byo-extras input:checked+span{background:var(--ink)}
+
+/* Dish tiles: name and ingredients on show */
+.byo-dish{display:flex;flex-direction:column;gap:.5rem;min-width:0;aspect-ratio:1;padding:clamp(.6rem,1.2vw,1.25rem);border:3px solid var(--ink);border-radius:var(--round);background:var(--ink);color:var(--orange);overflow-wrap:anywhere}
+.byo-dish h3{margin:0;color:var(--paper);font-family:inherit;font-size:clamp(1rem,1.7vw,1.6rem);font-weight:800;line-height:1;letter-spacing:0;text-transform:uppercase}
+.byo-dish p{margin:auto 0 0;font-size:clamp(.8rem,1.2vw,1.1rem);font-weight:600;line-height:1.2}
+.byo-dish small{font-size:.7rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase}
+
+@media(max-width:991px){
+  .byo-tabs{position:static;flex-wrap:wrap}
+  .byo-tabs button{flex:1 0 auto;padding:.7rem .6rem;font-size:.85rem}
+  .byo-tabs button[data-section=your-way]{order:-1;flex-basis:100%;font-size:1.1rem}
+}
+@media(max-width:599px){
+  .byo-four{--across:2}
+  .byo-proteins{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .byo-bases{gap:.5rem}
+  .byo-bases span{min-height:6.5rem;padding:.5rem;font-size:1.05rem}
+  .byo-proteins span{min-height:4.5rem}
+  .byo-step{padding-top:2.25rem}
+  .byo-tiles{gap:.5rem}
+}

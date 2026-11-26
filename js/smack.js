@@ -7,8 +7,14 @@
   if (!g || !g.animate || reduced.matches) { done(); return; }
   const frame = g.parentNode;
   const words = [frame.querySelector('.baba-mark'), frame.querySelector('.lg-mark')].filter(Boolean);
-  let animations = [], timer;
+  let animations = [], timer, fallback, generation = 0;
+  let ready = root.dataset.pageReady === 'true', started = false;
+  // A cold-cache SVG may finish decoding after the whole impact has elapsed.
+  const assets = Promise.allSettled([g, ...words].map(img =>
+    typeof img.decode === 'function' ? img.decode() : Promise.resolve()
+  ));
   function reset(){
+    ++generation;
     clearTimeout(timer);
     animations.forEach(a => a.cancel());
     animations = [];
@@ -46,20 +52,46 @@
     animate(flash, [{opacity:.95},{opacity:0}], {delay:520,duration:420,easing:'ease-out'}).onfinish = () => flash.remove();
   }
   function schedule(){
+    if (!ready || started || reduced.matches || document.visibilityState === 'hidden') return;
     reset();
-    if (reduced.matches) return;
     root.classList.add('g-smack-pending');
-    timer = setTimeout(play, 150);
+    const current = generation;
+    assets.then(() => {
+      if (current !== generation || started || document.visibilityState === 'hidden') return;
+      // Give the revealed page a paint before starting the animation clock.
+      timer = setTimeout(() => {
+        if (current !== generation || document.visibilityState === 'hidden') return;
+        started = true;
+        play();
+      }, 150);
+    });
   }
-  addEventListener('baba:page-ready', schedule);
-  addEventListener('pagehide', reset);
-  reduced.addEventListener('change', reset);
-  // Standalone loading and scripts served from cache follow the same path.
-  if (root.dataset.pageReady === 'true') schedule();
-  // If the transition library fails to load, still reveal and animate the logo.
-  addEventListener('load', () => {
-    if (root.dataset.pageReady === 'true') return;
-    if (!root.classList.contains('is-entering')) schedule();
-    else timer = setTimeout(() => { if (root.dataset.pageReady !== 'true') schedule(); }, 4200);
+  function pageReady(){
+    clearTimeout(fallback);
+    ready = true;
+    schedule();
+  }
+  addEventListener('baba:page-ready', pageReady);
+  addEventListener('pagehide', () => {
+    clearTimeout(fallback);
+    ready = false;
+    started = false;
+    reset();
   });
+  // A restored page does not fire load, and must not depend on the transition library.
+  addEventListener('pageshow', e => { if (e.persisted) pageReady(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') {
+      reset();
+      started = false;
+    } else schedule();
+  });
+  reduced.addEventListener('change', () => {
+    reset();
+    if (!reduced.matches) schedule();
+  });
+  // Cover scripts loaded after readiness, and a missing/failed transition library.
+  // Keep the fallback separate: resetting animation timers must not cancel it.
+  if (ready) schedule();
+  else fallback = setTimeout(pageReady, 4200);
 })();

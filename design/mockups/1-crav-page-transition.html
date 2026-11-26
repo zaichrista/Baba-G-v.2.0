@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page Transition — Wave Curtain</title>
+
+<!--
+  STANDALONE PIECE 1 — PAGE TRANSITION
+  Reconstructed from the behaviour + timings of cravburgers.shop.
+
+  HOW IT WORKS
+  1. Three full-screen SVG layers (red / orange / yellow) sit in a fixed overlay.
+     Each one is a single <path> that is morphed by animating THREE numbers:
+     yLeft, yRight (the two outer edge heights) and yCenter (a quadratic-curve
+     control point). yCenter leads, so the leading edge looks like a bulging wave.
+  2. LEAVE : the three layers rise from the bottom one after another
+              (red → orange → yellow, 0.1s stagger), the "Craving..." label pops in.
+  3. The new page is swapped in while the screen is fully covered.
+  4. ENTER : the shape flips to hang from the top and its bottom edge sweeps UP
+              and away (yellow → orange → red), revealing the new page.
+  5. The browser tab title cycles through food words while a page is showing.
+
+  TO USE ON YOUR SITE
+  - Keep the <div id="transition"> block and the <script>.
+  - Any internal <a href> is intercepted automatically.
+    Add data-transition-ignore to a link to skip the effect.
+  - For a real multi-page site, swap the demo "fetch + replace <main>" for your
+    own router (Next.js: call router.push() inside swapPage()).
+  - Change the 3 colours on the <path fill="…"> lines, and the label text.
+-->
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Modak&family=Mouse+Memoirs&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --red:#f91814;
+    --orange:#EF6F2E;
+    --yellow:#F4A804;
+    --cream:#f6e9d7;
+    --ink:#4C0016;
+  }
+  *{box-sizing:border-box;margin:0}
+  html,body{height:100%}
+  body{background:var(--cream);color:var(--red);font-family:Inter,system-ui,sans-serif}
+
+  /* ---------- demo layout (replace with your site) ---------- */
+  nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;gap:28px;align-items:center;
+      justify-content:space-between;padding:22px 36px}
+  nav .logo{font-family:Modak,cursive;font-size:44px;line-height:1;color:var(--red);text-decoration:none}
+  nav .links{display:flex;gap:10px}
+  nav .links a{font-family:'Mouse Memoirs',sans-serif;text-transform:uppercase;font-size:20px;letter-spacing:.04em;
+      color:var(--red);text-decoration:none;border:2px solid var(--red);border-radius:999px;padding:8px 20px}
+  nav .links a:hover{background:var(--red);color:var(--cream)}
+  main{min-height:100vh;display:grid;place-items:center;text-align:center;padding:120px 24px 60px}
+  main h1{font-family:'Mouse Memoirs',sans-serif;text-transform:uppercase;font-size:clamp(72px,16vw,240px);line-height:.85}
+  main p{margin-top:18px;max-width:46ch;margin-inline:auto;color:var(--ink);opacity:.8}
+  main[data-page="menu"]{background:var(--yellow);color:var(--ink)}
+  main[data-page="spices"]{background:var(--ink);color:var(--yellow)}
+  main[data-page="spices"] p{color:var(--cream)}
+  main[data-page="contact"]{background:var(--orange);color:var(--cream)}
+  main[data-page="contact"] p{color:var(--ink)}
+
+  /* ---------- the transition overlay ---------- */
+  #transition{
+    position:fixed;inset:0;width:100%;height:100dvh;
+    pointer-events:none;z-index:9999;overflow:hidden;
+  }
+  #transition svg{position:absolute;inset:0;width:100%;height:100%}
+  #transition .label{
+    position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;
+    pointer-events:none;opacity:0;
+  }
+  #transition .label span{
+    font-family:Modak,cursive;color:var(--ink);text-transform:uppercase;
+    font-size:9vw;line-height:1;
+  }
+  @media (max-width:768px){ #transition .label span{font-size:14vw} }
+
+  @media (prefers-reduced-motion:reduce){ #transition{display:none} }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="logo" href="#home">CRAV</a>
+  <div class="links">
+    <a href="#menu">Burgers</a>
+    <a href="#spices">Spices</a>
+    <a href="#contact">Contact</a>
+    <a href="https://example.com" data-transition-ignore>External</a>
+  </div>
+</nav>
+
+<main id="page" data-page="home">
+  <div>
+    <h1>The Burger</h1>
+    <p>Click a link above to see the curtain. This is the demo page — swap this &lt;main&gt; for your real content.</p>
+  </div>
+</main>
+
+<!-- ============ TRANSITION OVERLAY (drop this into every page) ============ -->
+<div id="transition" aria-hidden="true">
+  <svg viewBox="0 0 100 100" preserveAspectRatio="none"><path id="layer-red"    fill="#f91814" d="M -1 101 L 101 101 L 101 101 Q 50 101 -1 101 Z"/></svg>
+  <svg viewBox="0 0 100 100" preserveAspectRatio="none"><path id="layer-orange" fill="#EF6F2E" d="M -1 101 L 101 101 L 101 101 Q 50 101 -1 101 Z"/></svg>
+  <svg viewBox="0 0 100 100" preserveAspectRatio="none"><path id="layer-yellow" fill="#F4A804" d="M -1 101 L 101 101 L 101 101 Q 50 101 -1 101 Z"/></svg>
+  <div class="label" id="label"><span id="label-text">Craving...</span></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+(() => {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- CONFIG ---------- */
+  const LABEL = 'Craving...';
+  const TITLE_WORDS = ['Sizzling','Grilling','Flipping','Serving','Enjoy'];
+  const SITE = 'CRAV';
+
+  const layers = {
+    red:    document.getElementById('layer-red'),
+    orange: document.getElementById('layer-orange'),
+    yellow: document.getElementById('layer-yellow'),
+  };
+  const labelWrap = document.getElementById('label');
+  document.getElementById('label-text').textContent = LABEL;
+
+  /* Build the wave path from the three numbers.
+     fromTop = false → solid area hangs from the BOTTOM (leave: rising curtain)
+     fromTop = true  → solid area hangs from the TOP    (enter: curtain lifting away) */
+  const shape = (s, fromTop) =>
+    `M -1 ${fromTop ? -1 : 101} L 101 ${fromTop ? -1 : 101} L 101 ${s.yRight} Q 50 ${s.yCenter} -1 ${s.yLeft} Z`;
+
+  const state = () => ({ yLeft: 101, yRight: 101, yCenter: 101 });
+  const bottomCollapsed = 'M -1 101 L 101 101 L 101 101 Q 50 101 -1 101 Z';
+  const topFilled       = 'M -1 -1 L 101 -1 L 101 101 Q 50 101 -1 101 Z';
+
+  /* ---------- LEAVE: curtain rises, label pops in ---------- */
+  function leave(done){
+    const tl = gsap.timeline({ onComplete: done });
+    gsap.set(Object.values(layers), { attr: { d: bottomCollapsed } });
+
+    // [layer, start delay]  — red first, then orange, then yellow on top
+    [[layers.red, 0], [layers.orange, .1], [layers.yellow, .2]].forEach(([el, at]) => {
+      const s = state();
+      const paint = () => el.setAttribute('d', shape(s, false));
+      // centre of the edge shoots up first (the bulge)…
+      tl.to(s, { yCenter: -1, duration: .65, ease: 'power2.out', onUpdate: paint }, at)
+      // …then the two sides catch up and flatten the edge
+        .to(s, { yLeft: -1, yRight: -1, duration: .85, ease: 'power3.inOut', onUpdate: paint }, at);
+    });
+
+    tl.fromTo(labelWrap,
+      { scale: .7, opacity: 0, y: 30 },
+      { scale: 1, opacity: 1, y: 0, duration: .5, ease: 'back.out(2)',
+        onComplete: () => { pulse = gsap.timeline({ repeat: -1 })
+            .to('#label-text', { opacity: .3, duration: .4, yoyo: true, repeat: 1, ease: 'sine.inOut' }); } },
+      '-=0.4');
+  }
+  let pulse;
+
+  /* ---------- ENTER: curtain lifts away upward ---------- */
+  function enter(done){
+    const tl = gsap.timeline({ onComplete: done });
+    gsap.set(Object.values(layers), { attr: { d: topFilled } });
+
+    // yellow leaves first, red last (reverse of the leave order)
+    [[layers.yellow, 0], [layers.orange, .1], [layers.red, .2]].forEach(([el, at]) => {
+      const s = state();
+      tl.to(s, { yLeft: -1, yRight: -1, duration: .75, ease: 'power2.inOut' }, at)
+        .to(s, { yCenter: -1, duration: 1.05, ease: 'power4.inOut',
+                 onUpdate: () => el.setAttribute('d', shape(s, true)) }, at);
+    });
+
+    tl.fromTo(labelWrap,
+      { scale: 1, opacity: 1 },
+      { scale: 1.3, opacity: 0, duration: .4, ease: 'power2.in',
+        onStart: () => pulse && pulse.kill() }, 0);
+  }
+
+  /* ---------- swap the page while the screen is covered ----------
+     DEMO: fetches nothing — just re-renders <main>. Replace with your own router. */
+  const PAGES = {
+    home:    ['The Burger', 'Smashed hot on the flat top.'],
+    menu:    ['Burgers',    'Thick, juicy, unapologetic.'],
+    spices:  ['Our Spices', 'Chilli honey, smoke and a little danger.'],
+    contact: ['Contact',    'hello@yourdomain.com'],
+  };
+  function swapPage(key){
+    const main = document.getElementById('page');
+    const [h, p] = PAGES[key] || PAGES.home;
+    main.dataset.page = key;
+    main.innerHTML = `<div><h1>${h}</h1><p>${p}</p></div>`;
+    window.scrollTo(0, 0);
+    document.body.dataset.route = key;
+  }
+
+  /* ---------- link interception ---------- */
+  let busy = false;
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href]');
+    if (!a || busy || reduced) return;
+    if (a.hasAttribute('data-transition-ignore') || a.target === '_blank' || a.download) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    const href = a.getAttribute('href');
+    if (!href.startsWith('#')) return;                 // demo uses hash routes; for real URLs compare origins here
+    e.preventDefault();
+    const key = href.slice(1);
+    if (key === (document.body.dataset.route || 'home')) return;
+
+    busy = true;
+    stopTitle(); document.title = 'Craving...';
+    leave(() => {
+      swapPage(key);
+      // ← for Next.js / real routing: await router.push(href) here, then run enter()
+      enter(() => { busy = false; startTitle(key); });
+    });
+  });
+
+  /* ---------- cycling tab title ---------- */
+  let titleTimer;
+  const pretty = k => k === 'home' ? SITE : k.charAt(0).toUpperCase() + k.slice(1);
+  function startTitle(key = 'home'){
+    stopTitle();
+    let i = 0;
+    const set = () => { document.title = `${pretty(key)} | ${TITLE_WORDS[i]}`; i = (i + 1) % TITLE_WORDS.length; };
+    set(); titleTimer = setInterval(set, 800);
+  }
+  function stopTitle(){ clearInterval(titleTimer); }
+  startTitle();
+})();
+</script>
+</body>
+</html>

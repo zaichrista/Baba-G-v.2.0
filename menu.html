@@ -1,26 +1,71 @@
 <!DOCTYPE html>
-<html lang="en" class="menu-document">
+<html lang="en">
 <head>
+<link rel="icon" type="image/svg+xml" href="assets/g-mark.svg">
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>The menu — Baba G</title>
-<meta name="description" content="Explore Baba G’s wraps, boxes and mezze, or build your own.">
+<title>Menu — Baba G Lebanese Grill, Hammersmith</title>
+<meta name="description" content="Explore Baba G’s wraps, boxes and mezze: lamb and chicken shawarma, falafel, halloumi and more. Hammersmith, London.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="reference.css"><link rel="stylesheet" href="menu.css"><link rel="stylesheet" href="menu-page.css"><link rel="stylesheet" href="transition.css">
+<link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/transition.css"><link rel="stylesheet" href="css/palette.css"><link rel="stylesheet" href="css/menu-cards.css"><link rel="stylesheet" href="css/builder.css">
 <script>try{if(sessionStorage.getItem("baba-transition-entering")==="1"){document.documentElement.classList.add("is-entering");setTimeout(function(){document.documentElement.classList.remove("is-entering")},4000)}}catch(e){}</script>
-<link rel="stylesheet" href="palette.css">
-<link rel="stylesheet" href="social-tab.css"></head>
-<body class="menu-page"><a class="skip" href="#dish-list">Skip to menu items</a><header class="menu-site-nav"><a class="menu-site-brand" href="index.html">Baba G</a><nav aria-label="Website navigation"><a href="index.html">Home</a><a href="about.html">About</a><a href="menu.html" aria-current="page">Menu</a><a href="index.html#visit">Find us</a><a href="index.html#hours">Hours</a></nav></header><main><section class="menu-market" id="menu" aria-labelledby="menu-title">
-<div class="menu-ticker"><h2 id="menu-title">The menu</h2><nav class="menu-category-nav" aria-label="Menu categories"><button type="button" class="menu-category" data-section="Wraps" aria-pressed="true">Wraps</button><button type="button" class="menu-category" data-section="Boxes" aria-pressed="false">Boxes</button><button type="button" class="menu-category" data-section="Mezze &amp; sides" aria-pressed="false">Mezze &amp; sides</button><button type="button" class="menu-category" data-section="Build your own" aria-pressed="false">Build your own</button></nav><a class="selection-jump" href="#receipt"><span>Your receipt</span><span id="selection-count">0</span></a></div>
+<link rel="stylesheet" href="css/nav.css">
+</head>
+<body class="cards-page">
+<a class="skip" href="#builder">Skip to menu</a>
+<nav class="site-nav" aria-label="Main navigation"><a href="index.html">Home</a><a href="menu.html" aria-current="page">Menu</a><a href="about.html">About</a><a href="index.html#visit">Contact</a><a class="nav-order" href="https://deliveroo.co.uk/menu/London/hammersmith/baba-g" target="_blank" rel="noopener noreferrer">Order now</a></nav>
+<main class="byo" id="builder">
+  <h1 class="visually-hidden">The menu</h1>
+  <div class="byo-tabs" role="tablist" aria-label="Menu sections">
+    <button type="button" role="tab" id="tab-boxes" data-section="boxes" aria-controls="panel-boxes" aria-selected="false">Boxes</button>
+    <button type="button" role="tab" id="tab-wraps" data-section="wraps" aria-controls="panel-wraps" aria-selected="false">Wraps</button>
+    <button type="button" role="tab" id="tab-mezze" data-section="mezze" aria-controls="panel-mezze" aria-selected="false">Mezze</button>
+    <button type="button" role="tab" id="tab-your-way" data-section="your-way" aria-controls="panel-your-way" aria-selected="true">Have it your way</button>
+  </div>
+  <div class="byo-layout">
+    <form class="byo-form" id="byo-form">
+        <section class="byo-panel" id="panel-boxes" role="tabpanel" aria-labelledby="tab-boxes" hidden>
+          <h2 class="byo-title">Boxes</h2>
+          <p class="byo-sub">Eight boxes.</p>
+          <div class="byo-tiles byo-four" id="byo-box-items"></div>
+        </section>
+        <section class="byo-panel" id="panel-wraps" role="tabpanel" aria-labelledby="tab-wraps" hidden>
+          <h2 class="byo-title">Wraps</h2>
+          <p class="byo-sub">Warm Lebanese bread, packed full.</p>
+          <div class="byo-tiles byo-four" id="byo-wrap-items"></div>
+        </section>
+        <section class="byo-panel" id="panel-mezze" role="tabpanel" aria-labelledby="tab-mezze" hidden>
+          <h2 class="byo-title">Mezze</h2>
+          <p class="byo-sub">Small plates for sharing.</p>
+          <div class="byo-tiles byo-four" id="byo-mezze-items"></div>
+        </section>
+        <section class="byo-panel" id="panel-your-way" role="tabpanel" aria-labelledby="tab-your-way">
+          <h2 class="byo-title">Have it your way</h2>
+          <p class="byo-sub">One protein. All the salad and sauce you want.</p>
+          <div class="byo-step" role="group" aria-labelledby="step-base-title">
+            <h3 class="byo-banner" id="step-base-title"><span>1</span> Select your base</h3>
+            <div class="byo-bases" id="byo-base"></div>
+          </div>
+          <div class="byo-step" role="group" aria-labelledby="step-protein-title">
+            <h3 class="byo-banner" id="step-protein-title"><span>2</span> Choose your protein</h3>
+            <div class="byo-proteins" id="byo-protein"></div>
+            <button class="byo-more" id="byo-more" type="button" aria-expanded="false" aria-controls="byo-extras">Extra protein <small id="byo-extra-price">costs extra</small></button>
+            <div class="byo-proteins" id="byo-extras" role="group" aria-label="Extra protein" hidden></div>
+          </div>
+          <div class="byo-step" role="group" aria-labelledby="step-toppings-title">
+            <h3 class="byo-banner" id="step-toppings-title"><span>3</span> Add toppings</h3>
+            <h4 id="byo-salads-title">Salad: as much as you like</h4>
+            <div class="byo-pills" id="byo-salads" role="group" aria-labelledby="byo-salads-title"></div>
+            <h4 id="byo-sauces-title">Sauce: as much as you like</h4>
+            <div class="byo-pills" id="byo-sauces" role="group" aria-labelledby="byo-sauces-title"></div>
+          </div>
+        </section>
+    </form>
+  </div>
+  <noscript><p>Turn on JavaScript to see the menu.</p></noscript>
+</main>
+<script type="module" src="js/builder.js"></script>
 
-<div class="reference-menu-grid">
-<aside class="menu-sidebar"><div class="sidebar-divider"><span id="current-menu-section">Wraps</span><span id="menu-count">08</span></div><div id="dish-list" tabindex="-1" class="menu-item-list" aria-label="Wraps items"><button type="button" class="dish-choice" data-item="item-52" aria-pressed="true"><span>Chicken Shawarma Wrap</span><span aria-hidden="true">↗</span></button><button type="button" class="dish-choice" data-item="item-53" aria-pressed="false"><span>Chicken Taouk</span><span aria-hidden="true">↗</span></button><button type="button" class="dish-choice" data-item="item-54" aria-pressed="false"><span>Falafel Wrap</span><span aria-hidden="true">↗</span></button><button type="button" class="dish-choice" data-item="item-55" aria-pressed="false"><span>Grilled Halloumi Wrap</span><span aria-hidden="true">↗</span></button><button type="button" class="dish-choice" data-item="item-56" aria-pressed="false"><span>Grilled Prawns Wrap</span><span aria-hidden="true">↗</span></button><button type="button" class="dish-choice" data-item="item-57" aria-pressed="false"><span>Lamb Kafta Wrap</span><span aria-hidden="true">↗</span></button><button type="button" class="dish-choice" data-item="item-58" aria-pressed="false"><span>Lamb Shawarma Wrap</span><span aria-hidden="true">↗</span></button><button type="button" class="dish-choice" data-item="item-59" aria-pressed="false"><span>Mix Shawarma Wrap</span><span aria-hidden="true">↗</span></button></div></aside>
-
-<div class="dish-preview"><div class="preview-sticky"><div class="dish-visual"><div id="dish-art" role="img" aria-label="Chicken Shawarma Wrap photo placeholder"></div><span class="preview-photo-note">YOUR FOOD PHOTO HERE</span></div><div class="dish-caption" aria-live="polite" aria-atomic="true"><span id="dish-section">WRAPS</span><h3 id="dish-name">Chicken Shawarma Wrap</h3><p id="dish-description">Choose your extras on the right. Food photography coming soon.</p><p id="preview-customisation"></p></div></div></div>
-<aside class="customiser" id="customiser" aria-labelledby="customiser-title"><div class="customiser-top"><h3 id="customiser-title">CUSTOMISATION</h3><button type="button" id="customiser-toggle" aria-expanded="true" aria-controls="customiser-content" aria-label="Minimise customisation">−</button></div><div id="customiser-content"><div class="customiser-product"><h4 id="custom-product-name">Chicken Shawarma Wrap</h4><span aria-label="Price not yet available">—</span></div><form id="customisation-form"><div id="builder-options"></div><div id="addon-options"></div><div class="preference-fields" id="preference-fields"><label for="sauce-note">Sauce preference <span>Optional</span></label><input id="sauce-note" name="sauce" maxlength="160" placeholder="Your preferred sauce, or no sauce"><label for="dish-notes">Make it your way <span>Optional</span></label><textarea id="dish-notes" name="notes" rows="2" maxlength="500" placeholder="Anything to leave out or prepare differently?"></textarea></div><div class="quantity-control"><span>QUANTITY</span><div class="stepper"><button type="button" id="quantity-minus" aria-label="Decrease quantity">−</button><output id="dish-quantity" aria-live="polite">1</output><button type="button" id="quantity-plus" aria-label="Increase quantity">+</button></div></div></form></div><section class="receipt" id="receipt" aria-labelledby="receipt-title"><div class="receipt-heading"><h3 id="receipt-title" tabindex="-1">Your receipt</h3><span aria-hidden="true">✳</span></div><div id="saved-list"></div><div class="receipt-total"><span>ITEMS</span><span id="saved-count">0</span></div><p class="saved-note">Saved on this device. Ordering coming soon.</p></section><div class="customiser-save"><button type="submit" form="customisation-form" class="save-selection">Save <span aria-hidden="true">↗</span></button><p class="selection-status" id="selection-status" role="status"></p></div></aside>
-<div class="menu-browser-footer"><span>MENU &gt; <span id="footer-category">WRAPS</span></span><span id="menu-selection">CHICKEN SHAWARMA WRAP</span><span>MADE YOUR WAY</span></div>
-</div></section>
-</main><template id="wrap-art"><svg class="food-silhouette wrap-silhouette" viewBox="0 0 240 240" aria-hidden="true"><g transform="rotate(-18 120 120)"><path d="M73 67Q115 44 162 67L152 177Q120 198 89 177Z"/><ellipse cx="118" cy="67" rx="45" ry="18"/><path class="food-detail" d="m78 110 78 21M86 143l66 18M88 66l13-6 13 11 13-14 17 8M103 75l13-11 12 7 14-9"/></g></svg></template><template id="bowl-art"><svg class="food-silhouette bowl-silhouette" viewBox="0 0 240 240" aria-hidden="true"><path d="M45 100C49 163 76 183 120 183S191 163 195 100Z"/><ellipse cx="120" cy="100" rx="75" ry="30"/><path class="food-detail" d="M60 101q60-38 120 0M74 96l16 8 13-16 19 13 19-10 23 12M81 116q39-12 78 0"/></svg></template><dialog class="halloumi-dialog" id="halloumi-dialog" aria-labelledby="halloumi-prompt-title" aria-describedby="halloumi-prompt-note"><div class="halloumi-dialog-inner"><span class="halloumi-dialog-spark" aria-hidden="true">✳</span><p class="halloumi-eyebrow">ONE LAST DELICIOUS THING</p><h2 id="halloumi-prompt-title">Would you like grilled halloumi cheese on top?</h2><p id="halloumi-prompt-note">A little extra golden goodness for <span id="halloumi-dish-name">your meal</span>.</p><div class="halloumi-actions"><button type="button" id="halloumi-yes" autofocus>Yes</button><button type="button" id="halloumi-next-time">Next time for sure</button></div></div></dialog><script type="module" src="script.js"></script>
-<!-- ============ PAGE TRANSITION OVERLAY (piece 1) ============ -->
+<!-- ============ PAGE TRANSITION OVERLAY ============ -->
 <div id="transition" aria-hidden="true">
   <svg viewBox="0 0 100 100" preserveAspectRatio="none"><path id="layer-red"    fill="#1e1e1e" d="M -1 101 L 101 101 L 101 101 Q 50 101 -1 101 Z"/></svg>
   <svg viewBox="0 0 100 100" preserveAspectRatio="none"><path id="layer-orange" fill="#1e1e1e" d="M -1 101 L 101 101 L 101 101 Q 50 101 -1 101 Z"/></svg>
@@ -29,5 +74,5 @@
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-<script src="transition.js"></script>
-<script src="social-tab.js"></script></body></html>
+<script src="js/transition.js"></script>
+</body></html>
