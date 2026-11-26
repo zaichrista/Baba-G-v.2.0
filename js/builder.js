@@ -17,8 +17,8 @@ function chips(container, name, options, type) {
     return label;
   }));
 }
-chips('byo-base', 'base', BASES, 'radio');
-chips('byo-protein', 'protein', PROTEINS, 'radio');
+chips('byo-base', 'base', BASES, 'checkbox');
+chips('byo-protein', 'protein', PROTEINS, 'checkbox');
 chips('byo-extras', 'extras', PROTEINS, 'checkbox');
 chips('byo-salads', 'salads', SALADS, 'checkbox');
 chips('byo-sauces', 'sauces', SAUCES, 'checkbox');
@@ -42,6 +42,11 @@ const showExtras = open => {
 };
 $('byo-more').addEventListener('click', () => showExtras($('byo-extras').hidden));
 $('byo-form').addEventListener('submit', event => event.preventDefault());
+/* One base and one protein: picking another swaps it, tapping the same one again clears it. */
+$('byo-form').addEventListener('change', ({ target }) => {
+  if (!target.checked || !['base', 'protein'].includes(target.name)) return;
+  for (const other of $('byo-form').querySelectorAll(`input[name="${target.name}"]`)) other.checked = other === target;
+});
 
 /* Section buttons. The address bar keeps the section, so menu.html#wraps opens on wraps. */
 const tabs = [...document.querySelectorAll('[role=tab]')];

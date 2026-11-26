@@ -1,0 +1,15 @@
+/* REVIEW COLLAGE — a loose pile of food photos behind the pinned "Reviews" headline; the pile changes by hard cuts.
+   Layers inside .reviews-title-wrap: pile (z 0) → headline (z 1) → hearts (z 2). Cards and Find us stay above. */
+.review-collage{position:absolute;top:0;bottom:0;left:calc(50% - 50vw);width:100vw;z-index:0;overflow:hidden;pointer-events:none}
+/* size and position are set in JS from each photo's own aspect ratio, so the pile always covers the whole area */
+.review-collage img{position:absolute;display:block;box-sizing:content-box;max-width:none;
+  border:6px solid #fff;box-shadow:0 10px 30px rgba(0,0,0,.28);transform:translate(-50%,-50%) rotate(var(--turn))}
+
+/* headline and cards need solid paper to stay readable over photography */
+.reviews-scroll-section .reviews-title{background:var(--palette-paper);padding:12px 36px 18px;border-radius:24px}
+.reviews-scroll-section .review-listing-item{background:var(--palette-paper);box-shadow:0 18px 50px rgba(0,0,0,.28)}
+
+@media (max-width:767px){
+  .review-collage img{border-width:4px}
+  .reviews-scroll-section .reviews-title{padding:10px 18px 14px;border-radius:18px}
+}
