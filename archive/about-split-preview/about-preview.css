@@ -1,0 +1,34 @@
+/* PREVIEW: the screen stays half orange, half black. Everything else is ordinary browser scrolling.
+   Black words only show on the orange half and orange words only on the black half,
+   so they surface and vanish at the centre line without any script moving them.
+   Phones keep the simple layout from about.css. */
+@media(min-width:701px){
+  .about-preview{background:#1e1e1e}
+  .about-preview::before{content:'';position:fixed;left:0;right:0;top:0;height:50vh;background:var(--palette-accent);z-index:-1}
+  /* The menu stays put; words pass behind it. */
+  .about-preview::after{content:'';position:fixed;left:0;right:0;top:0;height:68px;background:var(--palette-accent);z-index:15}
+  .about-preview .site-nav{position:fixed}
+  .about-preview main{overflow-anchor:none}
+  .about-cycle{display:flow-root}
+
+  .about-preview .about-meet{height:100vh;min-height:0;overflow:visible;isolation:auto;background:none}
+
+  /* The first text starts just under BABA, so it surfaces as BABA leaves. */
+  .about-preview .about-stories{margin-top:min(0px,calc(16vw - 46vh))}
+  .about-preview .about-chapter{min-height:0;display:block;padding:0 4% 0 38%;background:none}
+  .about-preview .about-chapter-2{margin-top:40vh}
+  .about-preview .about-chapter-3{margin-top:-2vh}
+  .about-preview .about-chapter :is(h2,p,address,a):not(#_){font-size:clamp(20px,min(2.9vw,4.5vh),46px);margin-bottom:.35em}
+  .about-preview .about-chapter>div>:last-child{margin-bottom:0!important}
+
+  /* Photos rise, stick and stack, then leave together before the closing words arrive.
+     The negative bottom margin stops the last photo stretching its text row. */
+  .about-preview .about-shot{top:20vh;height:60vh;margin:0 0 -30vh 4%}
+  .about-preview .about-shot-1{margin-top:20vh}
+  .about-preview .about-shot-2{margin-top:14vh}
+
+  .about-preview .about-last-word{display:block;min-height:0;height:100vh;margin-top:30vh;position:relative}
+  .about-preview .about-ask{position:absolute;left:0;right:0;height:50%;padding:0 4%;background:none}
+  .about-preview .about-ask-top{top:0;padding-bottom:1.5vh}
+  .about-preview .about-ask-bottom{top:50%;padding-top:1.5vh}
+}

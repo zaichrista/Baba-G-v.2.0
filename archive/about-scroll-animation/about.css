@@ -1,0 +1,107 @@
+/* A full-screen invitation on the home page. */
+.about-invitation{background:#1e1e1e;color:var(--palette-paper);min-height:100svh;padding:36px 7% 28px;display:flex;flex-direction:column;position:relative;overflow:hidden}.about-invitation-top,.about-invitation-bottom{display:flex;align-items:center;justify-content:space-between;gap:24px;font-size:9px;letter-spacing:1.5px;line-height:1.5}.about-invitation-grid{flex:1;display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:10%;padding:60px 0 72px}.handwritten-note{font-family:'Archivo','Helvetica Neue',Arial,sans-serif;font-size:21px;line-height:1.5;margin:0 0 20px;transform:rotate(-3deg);color:var(--palette-accent)}.about-invitation h2{font-family:'Archivo','Helvetica Neue',Arial,sans-serif;font-size:clamp(72px,8vw,124px);font-weight:400;line-height:.88;letter-spacing:-3px;margin:0}.about-invitation h2 em{font-weight:400;color:var(--palette-accent)}.about-invitation-copy>p:not(.handwritten-note){font-size:14px;line-height:1.9;margin:31px 0 25px}.about-story-link{display:inline-flex;align-items:center;justify-content:space-between;gap:60px;border-bottom:1px solid color-mix(in srgb, var(--palette-paper) 62.75%, transparent);padding:12px 0;font-size:14px}.about-story-link>span{font-size:24px;transition:transform .2s}.about-story-link:hover>span{transform:translate(4px,-4px)}.about-invitation-image{position:relative;padding:14px 0 30px}.about-invitation-image:before{content:'';position:absolute;inset:0 16px 45px -15px;border:2px solid var(--palette-accent);transform:rotate(-4deg);pointer-events:none}.about-photo-slot{aspect-ratio:4/5;max-height:580px;position:relative;background:#1e1e1e;color:var(--palette-paper);display:flex;align-items:center;justify-content:center;flex-direction:column;overflow:hidden;isolation:isolate}.about-photo-slot:before{content:'';position:absolute;inset:0;background:url('../assets/floral.svg') center/cover;opacity:.24;z-index:-1}.about-photo-slot>svg{width:53%;max-width:250px;fill:none;stroke:currentColor;stroke-width:1;opacity:.55}.about-photo-label{position:absolute;top:24px;left:22px;right:22px;font-size:7px;line-height:1.5;letter-spacing:1.5px}.about-photo-note{font-size:10px;letter-spacing:.4px;opacity:.8;margin:14px 18px 0;text-align:center}.about-photo-scribble{position:absolute;bottom:-11px;right:-13px;font-family:'Archivo','Helvetica Neue',Arial,sans-serif;font-size:29px;line-height:1.2;transform:rotate(-8deg);color:var(--palette-accent)}.about-invitation-bottom{border-top:1px solid color-mix(in srgb, var(--palette-paper) 23.14%, transparent);padding-top:20px;font-size:8px;letter-spacing:1px}.about-invitation-bottom>span:last-child{display:flex;align-items:center;gap:26px}.about-invitation-bottom>span:last-child>span{font-size:18px}
+/* About: readable document first; the scroll stage is a progressive enhancement. */
+html:has(.about-page){scroll-behavior:auto;scroll-padding-top:0;overscroll-behavior-y:none}
+.about-page{background:var(--palette-accent);color:#1e1e1e}
+.about-page main{position:relative}
+.about-page main>section{min-height:100svh;padding:clamp(32px,7vh,96px) 8%;position:relative}
+.about-page :is(.about-story-section,.about-food-section,.about-neighbourhood){display:grid;grid-template-columns:1fr 1fr;gap:10%;align-items:center}
+.about-page :is(.about-story-section,.about-neighbourhood){background:#1e1e1e;color:var(--palette-accent)}
+.about-page .about-food-section{background:var(--palette-accent);color:#1e1e1e}
+/* Every line of copy shares the heading's size and weight, in sentence case.
+   :not(#_) outranks the site-wide uppercase heading rule in style.css. */
+.about-page :is(.about-story-prose,.about-food-copy,.about-neighbourhood-copy) :is(h2,p,address,a):not(#_){font-size:var(--about-type,clamp(24px,2.9vw,48px));font-weight:800!important;font-style:normal;line-height:1.08!important;letter-spacing:-.03em!important;text-transform:none!important;margin:0 0 .3em;max-width:none}
+.about-page h2 em{font-style:normal}
+.about-inline-link{display:inline-flex;align-items:center;gap:.5em;border-bottom:1px solid currentColor}
+.about-page :is(.about-portrait-placeholder,.about-food-placeholder,.about-place-placeholder){width:100%;height:min(66svh,650px);position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#d6c5a8;color:#1e1e1e;overflow:hidden}
+.about-story-portrait-space{display:flex;justify-content:center}
+.about-page .about-portrait-placeholder{max-width:480px}
+.about-page :is(.about-portrait-placeholder,.about-food-placeholder,.about-place-placeholder) svg{width:75%;height:65%;fill:none;stroke:currentColor;stroke-width:1;opacity:.4}
+.about-page :is(.about-portrait-placeholder,.about-food-placeholder,.about-place-placeholder)>span{position:absolute;bottom:24px;left:16px;right:16px;text-align:center;font-size:12px;letter-spacing:.1em}
+.about-page .about-food-placeholder>span:first-child{top:24px;bottom:auto}
+.about-page .about-meet{padding:0;isolation:isolate;background:linear-gradient(to bottom,var(--palette-accent) 50%,#1e1e1e 50%)}
+.about-page .about-meet-title{position:absolute;top:50%;left:50%;transform:translateX(-50%);display:flex;align-items:flex-start;justify-content:center;gap:2.5vw;width:max-content;height:0;margin:0;color:#1e1e1e;font-size:18vw;font-weight:400;white-space:nowrap;text-transform:none!important;line-height:.85;letter-spacing:-.055em}
+.about-meet-title>span{display:block;line-height:.85}
+.about-meet-word{transform:translateY(calc(-100% + .16em + var(--meet-travel,0px)))}
+.about-baba-word{color:var(--palette-accent);transform:translateY(calc(-.16em - var(--baba-travel,0px)))}
+.about-page .about-last-word{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:var(--palette-accent);color:#1e1e1e;gap:28px}
+.about-ask-words{display:flex;flex-direction:column;align-items:center}
+.about-ask p{margin:0}
+.about-ask .about-question{font-size:clamp(44px,9vw,144px);font-weight:800;line-height:.9;letter-spacing:-.035em;text-transform:uppercase}
+.about-ask .about-enough{font-size:clamp(20px,2.2vw,32px);font-weight:600;line-height:1.3;margin-bottom:28px;text-transform:none}
+.about-menu-pill{display:inline-flex;align-items:center;justify-content:space-between;gap:28px;max-width:100%;min-height:72px;padding:8px 8px 8px 28px;border-radius:999px;background:#1e1e1e;color:var(--palette-accent);font-size:clamp(16px,1.6vw,22px);font-weight:600;line-height:1.2}
+.about-menu-arrow{display:flex;align-items:center;justify-content:center;flex-shrink:0;width:56px;height:56px;border-radius:50%;background:var(--palette-accent);color:#1e1e1e;font-size:30px}
+.about-menu-pill:active{transform:scale(.98)}
+
+/* Native scrolling supplies the timeline; there are no wheel or touch locks. */
+.about-scroll-track{position:relative;overflow-anchor:none}
+.about-motion main{position:sticky;top:0;height:100svh;overflow:hidden;isolation:isolate;background:#1e1e1e}
+.about-motion main>section{position:absolute;inset:0;min-height:0;height:100%;overflow:hidden;will-change:transform}
+.about-motion .about-last-word{z-index:1}
+.about-motion .about-story-section{z-index:2}
+.about-motion .about-food-section{z-index:3}
+.about-motion .about-neighbourhood{z-index:4}
+.about-motion .about-meet{z-index:1}
+.about-motion :is(.about-story-prose,.about-food-copy,.about-neighbourhood-copy,.about-story-portrait-space,.about-food-placeholder,.about-place-placeholder){will-change:transform}
+.about-page .skip{z-index:60}
+/* Short screens and enlarged type retain a normal, fully readable document. */
+@media(prefers-reduced-motion:reduce){.about-page main>section{min-height:100svh}.about-meet-word,.about-baba-word{will-change:auto}}
+
+/* A single edge-to-edge colour plane under every scroll-directed story panel. */
+.about-motion main{height:100dvh;background:var(--palette-accent)}
+.about-motion main::before{content:'';position:absolute;inset:0;background:#1e1e1e;transform:translateY(var(--about-split,50%));z-index:0;pointer-events:none;will-change:transform}
+.about-motion main>section{display:block;padding:0;background:transparent;height:100%;overflow:hidden}
+.about-motion :is(.about-story-section,.about-food-section,.about-neighbourhood){display:block;background:transparent}
+.about-page .about-meet{min-height:100dvh}
+.about-motion .about-meet{min-height:0;background:transparent}
+/* Words sit on the right half. The split line is a mask: the orange-on-black paragraph is only drawn below it, the black-on-orange paragraph only above it, so crossing the line reveals or hides them. */
+.about-motion .about-copy-window{position:absolute;right:3%;width:62%;height:50%;display:flex;overflow:hidden}
+.about-motion .about-copy-top{top:0;color:#1e1e1e;align-items:flex-end;padding-bottom:2.5svh}
+.about-motion .about-copy-window>div{flex:none}
+.about-motion .about-copy-bottom{top:50%;color:var(--palette-accent);align-items:flex-start;padding-top:2.5svh}
+.about-motion :is(.about-story-prose,.about-food-copy,.about-neighbourhood-copy){transform:translate3d(0,var(--copy-y,0px),0);will-change:transform}
+.about-motion :is(.about-story-prose,.about-food-copy,.about-neighbourhood-copy){width:100%}
+.about-motion h2 br{display:none}
+@media(min-width:701px){.about-motion address br{display:none}}
+.about-motion :is(.about-story-portrait-space,.about-food-placeholder,.about-place-placeholder){position:absolute;top:20%;left:4%;width:27%;height:60%;max-height:none}
+.about-motion .about-story-portrait-space>.about-portrait-placeholder{height:100%}
+.about-motion :is(.about-portrait-placeholder,.about-food-placeholder,.about-place-placeholder){max-width:none;box-shadow:0 12px 36px #0006}
+/* Slight turns keep each photo in the stack visible. */
+.about-motion .about-story-portrait-space{rotate:-6deg}
+.about-motion .about-food-placeholder{rotate:4deg}
+.about-motion .about-place-placeholder{rotate:-1deg}
+/* The closing words surface from the centre line like "Meet BABA": black above it, orange below. */
+.about-motion .about-last-word{display:block;background:transparent;z-index:5}
+.about-motion .about-ask{position:absolute;left:0;right:0;height:50%;display:flex;justify-content:center;overflow:hidden;padding:0 4%}
+.about-motion .about-ask-top{top:0;align-items:flex-end;color:#1e1e1e}
+.about-motion .about-ask-bottom{top:50%;align-items:flex-start;color:var(--palette-accent)}
+.about-motion .about-ask-top .about-ask-words{transform:translateY(calc(var(--ask-top,0) * 105%));padding-bottom:1.5svh}
+.about-motion .about-ask-bottom .about-ask-words{transform:translateY(calc(var(--ask-bottom,0) * -105%));padding-top:1.5svh;gap:5svh}
+.about-motion .about-menu-pill{background:var(--palette-accent);color:#1e1e1e}
+.about-motion .about-menu-arrow{background:#1e1e1e;color:var(--palette-accent)}
+
+
+/* Phones: no scroll animation. Each section is one screen, split between text and photo,
+   with the text alternating top (orange) and bottom (black). */
+@media(max-width:700px){
+  .about-page main{--about-type:clamp(20px,6vw,28px)}
+  .about-page main>:is(.about-story-section,.about-food-section,.about-neighbourhood){display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;min-height:100svh}
+  .about-page main>section>:is(.about-copy-window,.about-story-portrait-space,.about-food-placeholder,.about-place-placeholder){flex:1 0 50svh}
+  .about-copy-window{display:flex;flex-direction:column;justify-content:center;padding:32px 7% 20px}
+  .about-copy-top{order:-1;background:var(--palette-accent);color:#1e1e1e}
+  .about-copy-bottom{background:#1e1e1e;color:var(--palette-accent)}
+  /* The first text sits just under the menu when jumping to it. */
+  .about-page .about-story-section .about-copy-window{padding-top:72px}
+  .about-story-portrait-space{flex-direction:column}
+  .about-page :is(.about-portrait-placeholder,.about-food-placeholder,.about-place-placeholder){width:100%;max-width:none;height:auto;min-height:50svh}
+  .about-page .about-portrait-placeholder{flex:1}
+  .about-page :is(.about-portrait-placeholder,.about-food-placeholder,.about-place-placeholder) svg{height:62%;max-height:240px}
+  .about-page h2 br{display:none}
+  .about-page main>.about-last-word{padding:0;gap:0;min-height:100svh;align-items:stretch}
+  .about-ask{flex:1 0 50svh;display:flex;justify-content:center;padding:20px 6%}
+  .about-ask-top{align-items:flex-end}
+  .about-ask-bottom{align-items:flex-start;background:#1e1e1e;color:var(--palette-accent)}
+  .about-ask-bottom .about-ask-words{gap:28px}
+  .about-ask-bottom .about-menu-pill{background:var(--palette-accent);color:#1e1e1e;min-height:62px;padding:7px 7px 7px 20px;gap:16px}
+  .about-ask-bottom .about-menu-arrow{background:#1e1e1e;color:var(--palette-accent);width:46px;height:46px;font-size:26px}
+}
