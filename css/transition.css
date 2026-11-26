@@ -22,8 +22,8 @@ html.is-entering #transition{background:var(--yellow)}
   }
   #transition .label span{
     font-family:'Archivo','Helvetica Neue',Arial,sans-serif;color:var(--ink);text-transform:uppercase;
-    font-size:9vw;line-height:1;
+    font-size:13vw;font-weight:900;letter-spacing:-.035em;line-height:1;white-space:nowrap;
   }
-  @media (max-width:768px){ #transition .label span{font-size:14vw} }
+  @media (max-width:768px){ #transition .label span{font-size:18vw} }
 
   @media (prefers-reduced-motion:reduce){ #transition{display:none} }

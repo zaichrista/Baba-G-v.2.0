@@ -7,7 +7,7 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ---------- CONFIG ---------- */
-  const LABEL = 'Craving...';
+  const LABEL = 'Yalla!';
   const TITLE_WORDS = ['Sizzling','Grilling','Flipping','Serving','Enjoy'];
   const SITE = 'Baba G';
 
