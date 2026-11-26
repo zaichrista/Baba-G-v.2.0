@@ -3,6 +3,8 @@
 /* About page: ordinary browser scrolling, no scripted movement. */
 .about-page{background:var(--palette-accent);color:#1e1e1e}
 .about-page main{position:relative}
+/* One lap of the infinite page: menu and content, repeated by js/about-infinite.js. */
+.about-cycle{position:relative;display:flow-root;overflow-anchor:none}
 
 /* Meet BABA: split screen */
 .about-page .about-meet{position:relative;min-height:100svh;padding:0;overflow:hidden;isolation:isolate;background:linear-gradient(to bottom,var(--palette-accent) 50%,#1e1e1e 50%)}
