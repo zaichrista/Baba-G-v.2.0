@@ -11,6 +11,11 @@ test('the About page leaves scrolling to the browser', () => {
   assert.doesNotMatch(css, /about-motion/);
 });
 
+test('Meet BABA surfaces on opening, after the page curtain, with a fallback', () => {
+  assert.match(css, /\.meet-intro\[data-page-ready\][^{]*\{animation-play-state:running\}/);
+  assert.match(html, /prefers-reduced-motion[^<]*meet-intro[^<]*setTimeout[^<]*pageReady/);
+});
+
 test('the infinite loop hops one whole page length between identical views', () => {
   const events = {}, copy = { offsetTop: 0, setAttribute() {}, querySelectorAll: () => [] };
   let before = false;
@@ -32,11 +37,21 @@ test('the infinite loop hops one whole page length between identical views', () 
 
 test('source order gives phones alternating text and photo halves', () => {
   const order = [...html.matchAll(/class="about-(chapter|shot) about-\1-(\d)/g)].map(m => m[1] + m[2]);
-  assert.deepEqual(order, ['chapter1', 'shot1', 'shot2', 'chapter2', 'chapter3', 'shot3']);
+  assert.deepEqual(order, ['chapter1', 'shot1', 'shot2', 'chapter2', 'shot3', 'shot4', 'chapter3', 'shot5']);
 });
 
-test('desktop photos stick and stack while the text scrolls', () => {
-  assert.match(css, /\.about-shot\{[^}]*position:sticky/);
-  for (const rows of ['1\\/4', '2\\/4', '3\\/4']) assert.match(css, new RegExp(`grid-row:${rows}`));
-  assert.match(html, /id="our-story"/);
+test('desktop photos travel faster than the text, except with reduced motion', () => {
+  const run = reduced => {
+    const vars = {}, shot = { offsetTop: 900, parentElement: { getBoundingClientRect: () => ({ top: 100 }) },
+      style: { setProperty: (k, v) => { vars[k] = v; }, removeProperty: k => { delete vars[k]; } } };
+    vm.runInNewContext(read('../js/about-parallax.js'), {
+      document: { querySelectorAll: () => [shot] }, matchMedia: () => ({ matches: reduced }),
+      innerHeight: 800, addEventListener() {},
+    });
+    return vars['--drift'];
+  };
+  assert.ok(parseFloat(run(false)) > 0); // below the middle, so held further down
+  assert.equal(run(true), undefined);
+  assert.match(css, /\.about-shot\{[^}]*var\(--drift/);
+  assert.ok(html.indexOf('about-infinite.js') < html.indexOf('about-parallax.js'));
 });

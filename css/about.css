@@ -13,26 +13,34 @@
 .about-meet-word{transform:translateY(calc(-100% + .16em))}
 .about-baba-word{color:var(--palette-accent);transform:translateY(-.16em)}
 
-/* Stories: text scrolls past on the right while the photos stick on the left and stack. */
-.about-stories{display:grid;grid-template-columns:100%}
+/* On opening the page, both words surface from the centre line once the curtain has lifted.
+   Each starts tucked into the half that matches its own colour, so it is invisible there. */
+.meet-intro .about-meet-word{animation:meet-in .95s cubic-bezier(.215,.61,.355,1) .15s both paused}
+.meet-intro .about-baba-word{animation:baba-in .95s cubic-bezier(.215,.61,.355,1) .15s both paused}
+.meet-intro[data-page-ready] :is(.about-meet-word,.about-baba-word){animation-play-state:running}
+@keyframes meet-in{from{transform:translateY(calc(-100% + .16em + max(30vh,21vw)))}}
+@keyframes baba-in{from{transform:translateY(calc(-.16em - max(30vh,21vw)))}}
+
+/* Stories: text on the right, five photos down the left, moved by js/about-parallax.js. */
+.about-stories{display:grid;grid-template-columns:100%;position:relative;overflow:clip}
 .about-chapter{grid-column:1;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:10svh 4% 10svh 38%}
-.about-chapter-1{grid-row:1}
-.about-chapter-2{grid-row:2}
-.about-chapter-3{grid-row:3}
 .about-on-orange{background:var(--palette-accent);color:#1e1e1e}
 .about-on-black{background:#1e1e1e;color:var(--palette-accent)}
-.about-shot{grid-column:1;justify-self:start;align-self:start;position:sticky;top:20svh;z-index:2;width:27%;height:60svh;margin:20svh 0 20svh 4%}
-.about-shot-1{grid-row:1/4;rotate:-6deg}
-.about-shot-2{grid-row:2/4;rotate:4deg}
-.about-shot-3{grid-row:3/4;rotate:-1deg}
-.about-page :is(.about-portrait-placeholder,.about-food-placeholder,.about-place-placeholder){width:100%;height:100%;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#d6c5a8;color:#1e1e1e;overflow:hidden;box-shadow:0 12px 36px #0006}
-.about-page :is(.about-portrait-placeholder,.about-food-placeholder,.about-place-placeholder) svg{width:75%;height:62%;fill:none;stroke:currentColor;stroke-width:1;opacity:.4}
-.about-page :is(.about-portrait-placeholder,.about-food-placeholder,.about-place-placeholder)>span{position:absolute;bottom:24px;left:16px;right:16px;text-align:center;font-size:12px;letter-spacing:.1em}
-.about-page .about-food-placeholder>span:first-child{top:24px;bottom:auto}
+.about-shot{position:absolute;left:4%;z-index:2;width:min(27%,45svh);aspect-ratio:3/4;translate:0 calc(-50% + var(--drift,0px))}
+.about-shot-1{top:14%;rotate:-6deg}
+.about-shot-2{top:32%;left:9%;rotate:4deg}
+.about-shot-3{top:50%;rotate:-1deg}
+.about-shot-4{top:68%;left:9%;rotate:5deg}
+.about-shot-5{top:86%;rotate:-3deg}
+.about-photo{display:block;width:100%;height:100%;object-fit:cover;box-shadow:0 12px 36px #0006}
+.about-photo-left{object-position:left}
 
 /* Every line of copy shares the heading's size and weight, in sentence case.
    :not(#_) outranks the site-wide uppercase heading rule in style.css. */
 .about-page .about-chapter :is(h2,p,address,a):not(#_){font-size:clamp(24px,2.9vw,46px);font-weight:800!important;font-style:normal;line-height:1.1!important;letter-spacing:-.03em!important;text-transform:none!important;margin:0 0 .45em}
+/* Breathing room before the goal, and between the story and the address. */
+.about-page .about-chapter .about-goal:not(#_){margin-top:.65em}
+.about-page .about-chapter address:not(#_){margin-top:1.5em}
 .about-page h2 br{display:none}
 .about-page h2 em{font-style:normal}
 .about-inline-link{display:inline-flex;align-self:flex-start;align-items:center;gap:.5em;border-bottom:1px solid currentColor}
@@ -58,9 +66,8 @@
   .about-stories{display:flex;flex-direction:column}
   .about-chapter{flex:none;min-height:50svh;padding:32px 7% 20px}
   .about-chapter-1{padding-top:72px}
-  .about-shot{position:static;rotate:none;align-self:stretch;width:auto;height:50svh;margin:0}
-  .about-page :is(.about-portrait-placeholder,.about-food-placeholder,.about-place-placeholder){box-shadow:none}
-  .about-page :is(.about-portrait-placeholder,.about-food-placeholder,.about-place-placeholder) svg{max-height:240px}
+  .about-shot{position:static;translate:none;rotate:none;width:auto}
+  .about-photo{box-shadow:none}
   .about-page .about-chapter :is(h2,p,address,a):not(#_){font-size:clamp(20px,6vw,28px)}
   .about-ask{padding:20px 6%}
   .about-menu-pill{min-height:62px;padding:7px 7px 7px 20px;gap:16px}
